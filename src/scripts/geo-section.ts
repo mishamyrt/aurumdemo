@@ -24,7 +24,7 @@ const sandTop = (line: number, i: number) => depth(line, i) - lines[line].sand[i
 async function terrain(scale: number) {
   const model = quarry()
   const image = new Image()
-  image.src = '/images/geoportal/quarry.webp'
+  image.src = `${import.meta.env.BASE_URL}/images/geoportal/quarry.webp`
   try {
     await image.decode()
     return { surface: image, relief: model.relief }

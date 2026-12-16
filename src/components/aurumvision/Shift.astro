@@ -21,7 +21,7 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
         <div class="overview">
             <img
                 class="poster"
-                src="/images/aurumvision/truck-overview.jpg"
+                src={`${import.meta.env.BASE_URL}/images/aurumvision/truck-overview.jpg`}
                 width="1200"
                 height="780"
                 alt=""
@@ -34,7 +34,7 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
         <div class="pair" hidden>
             <img
                 class="poster"
-                src="/images/aurumvision/truck-cameras.jpg"
+                src={`${import.meta.env.BASE_URL}/images/aurumvision/truck-cameras.jpg`}
                 width="1200"
                 height="780"
                 alt=""
@@ -102,7 +102,7 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
                 >
                     <span>
                         <img
-                            src={`/images/aurumvision/${row.id}.webp`}
+                            src={`${import.meta.env.BASE_URL}/images/aurumvision/${row.id}.webp`}
                             alt=""
                             loading="lazy"
                             width="320"

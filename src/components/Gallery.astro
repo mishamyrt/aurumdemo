@@ -12,12 +12,12 @@ const { product } = Astro.props;
         {product.slides.map(([file, caption], i) => (
             <a
                 class="shot"
-                href={`/images/${product.id}/${file}`}
+                href={`${import.meta.env.BASE_URL}/images/${product.id}/${file}`}
                 hidden={i !== 0}
                 aria-label={`Увеличить — ${caption}`}
             >
                 <img
-                    src={`/images/${product.id}/${file}`}
+                    src={`${import.meta.env.BASE_URL}/images/${product.id}/${file}`}
                     alt={caption}
                     loading="lazy"
                     decoding="async"

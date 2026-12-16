@@ -13,7 +13,7 @@ const { product, href } = Astro.props;
 <article id="geoportal" aria-labelledby="geo-title">
     <div class="copy">
         <h2 id="geo-title">
-            <img src="/images/product-logos/geoportal.svg" alt="" />
+            <img src={`${import.meta.env.BASE_URL}/images/product-logos/geoportal.svg`} alt="" />
             <span>{product.name}</span>
         </h2>
         <h3>

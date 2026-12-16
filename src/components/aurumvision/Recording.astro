@@ -31,7 +31,7 @@ const events = equipment.map((item, i) => ({
         class="still"
         width="1200"
         height="780"
-        src="/images/aurumvision/truck-cameras.jpg"
+        src={`${import.meta.env.BASE_URL}/images/aurumvision/truck-cameras.jpg`}
         alt=""
         loading="lazy"
       />
@@ -107,7 +107,7 @@ const events = equipment.map((item, i) => ({
   }
   video.onerror = failed
   function showClip(restart = false) {
-    const file = '/images/aurumvision/' + buttons[selected].dataset.id + '.mp4'
+    const file = `${import.meta.env.BASE_URL}/images/aurumvision/${buttons[selected].dataset.id}.mp4`
     message.hidden = true
     if (video.error || video.getAttribute('src') !== file) {
       video.hidden = true
@@ -153,7 +153,7 @@ const events = equipment.map((item, i) => ({
           item.setAttribute('aria-pressed', String(i === j))
           labels[j].hidden = i !== j
         })
-        still.src = '/images/aurumvision/' + button.dataset.id + '-cameras.jpg'
+        still.src = `${import.meta.env.BASE_URL}/images/aurumvision/${button.dataset.id}-cameras.jpg`
         showClip(true)
       }),
   )

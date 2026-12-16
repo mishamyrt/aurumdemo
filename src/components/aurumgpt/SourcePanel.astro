@@ -12,7 +12,7 @@ const documents = [
     {Array.from({ length: 24 }, (_, i) => <i style={`--angle:${Math.sin(i * 42) * 12}deg;--delay:${(i * 13) % 17 * 20}ms`}></i>)}
   </div>
   <div class="query">
-    <div class="agent"><img src="/images/product-logos/aurumgpt.svg" alt="" />Руководитель</div>
+    <div class="agent"><img src={`${import.meta.env.BASE_URL}/images/product-logos/aurumgpt.svg`} alt="" />Руководитель</div>
     <div class="request">
       <span>Где мы отстаём от плана бурения за неделю?</span>
       <svg viewBox="0 0 36 36" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true">
@@ -61,7 +61,7 @@ const documents = [
     </div>
   </div>
   <div class="reply">
-    <div class="agent"><img src="/images/product-logos/aurumgpt.svg" alt="" />АурумГПТ</div>
+    <div class="agent"><img src={`${import.meta.env.BASE_URL}/images/product-logos/aurumgpt.svg`} alt="" />АурумГПТ</div>
     <p>За неделю пробурили <button data-keys="north-actual south-actual" data-op="+">920 м</button>{' '}<span class="amount">из <button data-keys="north-plan south-plan" data-op="+">1 000 м</button>.</span>
       Все <button data-keys="south-plan south-actual" data-op="−">80 м отставания</button>{' '}приходятся на Южный участок.</p>
   </div>

@@ -27,7 +27,7 @@ const turns = [
 <article id="aurumgpt" aria-labelledby="gpt-title">
   <div class="copy">
     <h2 id="gpt-title">
-      <img src="/images/product-logos/aurumgpt.svg" alt="" />
+      <img src={`${import.meta.env.BASE_URL}/images/product-logos/aurumgpt.svg`} alt="" />
       <span>{product.name}</span>
     </h2>
     <h3>
@@ -37,7 +37,7 @@ const turns = [
     </h3>
     <p>{product.description}</p>
     <Facts items={product.facts} />
-    <a class="link" href="/aurumgpt/">Как работают агенты</a>
+    <a class="link" href={`${import.meta.env.BASE_URL}/aurumgpt/`}>Как работают агенты</a>
   </div>
   <div class="demo">
     <canvas aria-hidden="true"></canvas>
@@ -50,7 +50,7 @@ const turns = [
           <div class="turn" hidden={i !== 0}>
             <p class="question">{turn.question}</p>
             <div class="assistant">
-              <img src="/images/product-logos/aurumgpt.svg" alt="" />
+              <img src={`${import.meta.env.BASE_URL}/images/product-logos/aurumgpt.svg`} alt="" />
               <strong>АурумГПТ</strong>
             </div>
             <p class="reply">

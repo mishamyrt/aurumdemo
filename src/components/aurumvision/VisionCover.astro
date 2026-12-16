@@ -12,7 +12,7 @@ const { product } = Astro.props
 <article id="aurumvision" aria-labelledby="vision-title">
   <div class="copy">
     <h2 id="vision-title">
-      <img src="/images/product-logos/aurumvision.svg" alt="" />
+      <img src={`${import.meta.env.BASE_URL}/images/product-logos/aurumvision.svg`} alt="" />
       <span>{product.name}</span>
     </h2>
     <h3>
@@ -22,7 +22,7 @@ const { product } = Astro.props
     </h3>
     <p>{product.description}</p>
     <Facts items={product.facts} />
-    <a class="link" href="/aurumvision/">Как работает АурумВижн</a>
+    <a class="link" href={`${import.meta.env.BASE_URL}/aurumvision/`}>Как работает АурумВижн</a>
   </div>
   <Shift />
 </article>

@@ -93,7 +93,7 @@ export function mountShift(root: HTMLElement) {
       video.pause()
       return
     }
-    const src = '/images/aurumvision/' + equipment[index].id + '.mp4'
+    const src = `${import.meta.env.BASE_URL}/images/aurumvision/${equipment[index].id}.mp4`
     if (video.error || video.getAttribute('src') !== src) video.src = src
     if (startAt !== null && video.readyState >= 1) position()
     video.play().catch((e) => {
@@ -128,7 +128,7 @@ export function mountShift(root: HTMLElement) {
       '≈ ' + formatter.format(Math.round(estimate(1, item.capacity) * 10) / 10) + ' м³'
     const screen = screens[step]
     screen.clearRect(0, 0, screen.canvas.width, screen.canvas.height)
-    posters[step].src = `/images/aurumvision/${item.id}-${step === 0 ? 'overview' : 'cameras'}.jpg`
+    posters[step].src = `${import.meta.env.BASE_URL}/images/aurumvision/${item.id}-${step === 0 ? 'overview' : 'cameras'}.jpg`
     posters[step].hidden = false
     ready()
     startAt = step === 0 ? 0 : cut

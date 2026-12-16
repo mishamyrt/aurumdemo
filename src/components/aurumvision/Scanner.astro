@@ -7,7 +7,7 @@ import Loader from '../Loader.astro'
 <section>
   <div class="intro">
     <div class="brand">
-      <img src="/images/product-logos/aurumvision.svg" alt="" />
+      <img src={`${import.meta.env.BASE_URL}/images/product-logos/aurumvision.svg`} alt="" />
       <span>АурумВижн</span>
     </div>
     <h1>
@@ -28,7 +28,7 @@ import Loader from '../Loader.astro'
       {equipment.map(({ id, label }, i) => (
         <div class="cloud" hidden={i !== 0}>
           <img
-            src={`/images/aurumvision/${id}-cloud.webp`}
+            src={`${import.meta.env.BASE_URL}/images/aurumvision/${id}-cloud.webp`}
             alt={label}
             width="1500"
             height="1100"
