@@ -169,13 +169,7 @@ import Loader from './Loader.astro'
     left: 38%;
     width: 69%;
     height: 100%;
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      rgb(0 0 0 / 12%) 11%,
-      rgb(0 0 0 / 62%) 24%,
-      black 35%
-    );
+    mask: url('./valley-mask.svg') 0 0 / 100% 96px repeat-y;
   }
   @media (max-width: 720px) {
     .landscape::after {
@@ -185,7 +179,7 @@ import Loader from './Loader.astro'
       inset: auto 0 0;
       width: 100%;
       height: max(50%, clamp(326px, 94vw, 480px));
-      mask-image: linear-gradient(transparent, black 35%);
+      mask: linear-gradient(transparent, black 35%);
     }
   }
 </style>

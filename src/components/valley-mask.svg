@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <linearGradient id="fade">
+    <stop stop-opacity="0" />
+    <stop offset="11%" stop-opacity="0.18" />
+    <stop offset="24%" stop-opacity="0.6" />
+    <stop offset="35%" />
+  </linearGradient>
+  <filter id="dither" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" result="noise" />
+    <feComposite in="SourceGraphic" in2="noise" operator="arithmetic" k2="1.2" k3="0.2" k4="-0.2" />
+  </filter>
+  <rect width="100%" height="100%" fill="url(#fade)" filter="url(#dither)" />
+</svg>
