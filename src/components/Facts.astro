@@ -1,0 +1,50 @@
+---
+import type { Fact } from '../data/products'
+import Counter from './Counter.astro'
+
+interface Props {
+  items: Fact[]
+}
+
+const { items } = Astro.props
+---
+
+<ul class="facts">
+  {items.map(([value, caption, unit]) => (
+    <li>
+      <Counter value={value} unit={unit} />
+      <span>{caption}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: clamp(14px, 2vw, 48px);
+    max-width: 30em;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: clamp(14px, 1.1vw, 24px);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+  li {
+    display: grid;
+    align-content: start;
+    gap: 0.55em;
+  }
+  li:only-child {
+    display: flex;
+    align-items: center;
+    gap: 1.1em;
+  }
+  span {
+    color: var(--fact-caption, var(--muted-on-dark));
+    max-width: 20em;
+    text-wrap: balance;
+  }
+</style>

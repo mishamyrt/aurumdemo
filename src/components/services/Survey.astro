@@ -1,0 +1,110 @@
+---
+// The light fan and its footprint meet on the same terrain profile.
+const ridge = (depth: number) => Array.from({ length: 121 }, (_, i) => {
+  const x = i * 5
+  const peak = (center: number, spread: number) => Math.exp(-(((x - center) / spread) ** 2))
+  const y = 187 + depth * 3.65
+    - 68 * peak(126 - depth * 3, 68) - 48 * peak(442 + depth * 3, 56)
+    - 26 * peak(346 - depth * 4, 42) - 12 * Math.sin(x / 33 + depth / 8)
+    - 5 * Math.sin(x / 12 - depth / 10) - 2 * Math.cos(x / 5 + depth / 4)
+  return `${x} ${Math.round(y)}`
+}).join(' ')
+const profiles = Array.from({ length: 39 }, (_, i) => ridge(i))
+const scan = profiles[20]
+---
+
+<svg viewBox="0 0 600 320" aria-hidden="true" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="fan" x2="0" y2="1">
+      <stop stop-color="#ffcd64" stop-opacity=".04" />
+      <stop offset="1" stop-color="#ffb534" stop-opacity=".35" />
+    </linearGradient>
+    <linearGradient id="ridge">
+      <stop stop-color="#8f8570" stop-opacity="0" />
+      <stop offset=".18" stop-color="#ab9d84" />
+      <stop offset=".52" stop-color="#e6c178" />
+      <stop offset=".82" stop-color="#ab9d84" />
+      <stop offset="1" stop-color="#8f8570" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="laser">
+      <stop stop-color="#ffd67a" />
+      <stop offset=".28" stop-color="#ffb527" stop-opacity=".6" />
+      <stop offset="1" stop-color="#ffb527" stop-opacity="0" />
+    </radialGradient>
+    <clipPath id="sky">
+      <path d={`M${scan} V0 H0Z`} />
+    </clipPath>
+    <clipPath id="footprint">
+      <path class="flight" d="M300 97 120 320H480Z" />
+    </clipPath>
+    <g id="rotor" stroke="#f1debb">
+      <ellipse rx="52" ry="5" stroke-opacity=".48" />
+      <ellipse rx="43" ry="3" stroke-opacity=".3" stroke-width="3" />
+      <path d="M-9 5H9V17L5 19H-5L-9 17Z" fill="#26231d" />
+      <path d="M-9 9H9M-9 14H9M-4 5V-2Q0-8 4-2V5" fill="#ac9469" />
+      <path d="M-46 0H46" stroke-width="2.5" stroke-dasharray="14 5 31 6" />
+    </g>
+  </defs>
+
+  <g stroke="url(#ridge)" stroke-width="1.15">
+    {profiles.map((points, i) => (
+      <path d={`M${points}`} opacity={0.78 - Math.abs(i - 13) * 0.029} />
+    ))}
+  </g>
+  <g clip-path="url(#sky)">
+    <g class="flight">
+      <path d="M300 97 120 320H480Z" fill="url(#fan)" />
+      {Array.from({ length: 25 }, (_, i) => (
+        <path d={`M300 97L${120 + i * 15} 320`} stroke="#ffcd63" opacity={i % 6 ? 0.18 : 0.6} />
+      ))}
+      <path class="sweep" d="M300 97 120 320" stroke="#ffe2a1" stroke-width="2" />
+    </g>
+  </g>
+  <g clip-path="url(#footprint)" stroke="#ffbd45">
+    {profiles.slice(15, 27).map((points, i) => (
+      <path d={`M${points}`} stroke-dasharray="1 4" stroke-width="2.4" opacity={1 - Math.abs(i - 5) / 6} />
+    ))}
+    <path d={`M${scan}`} stroke-width="9" opacity=".27" />
+    <path d={`M${scan}`} stroke="#ffedba" stroke-width="2" />
+  </g>
+
+  <g class="flight">
+    <g stroke="#e0ceb0" stroke-width="1.5" fill="#1e1c18">
+      <path d="M300 57 245 31V39L300 66 355 39V31Z" />
+      <use href="#rotor" transform="translate(245 22) scale(.8)" />
+      <use href="#rotor" transform="translate(355 22) scale(.8)" />
+      {[-1, 1].map(side => (
+        <g transform={`translate(300 0) scale(${side} 1)`}>
+          <path d="M17 66 40 77 51 108H46L36 81 12 70Z" />
+          <path d="M37 108H64" stroke-width="3" />
+          <path d="M15 57 98 50V59L17 69Z" />
+          <path d="M71 53V61M77 52V60" />
+          <use href="#rotor" x="98" y="40" />
+        </g>
+      ))}
+      <path d="M267 54 277 42H323L333 54 325 73 313 78H287L275 73Z" fill="#635847" />
+      <path d="M267 54 285 59H315L333 54 325 73 313 78H287L275 73Z" />
+      <path d="M286 78H314V87H286ZM291 87H309V97H291Z" />
+      <path d="M280 48H320M287 64H313M288 69H312" stroke-dasharray="2 3" />
+      <path d="M292 97H308" stroke="#ffce6d" stroke-width="3" />
+    </g>
+    <circle cx="300" cy="99" r="20" fill="url(#laser)" />
+  </g>
+</svg>
+
+<style>
+  .flight {
+    animation: flight 6s ease-in-out infinite alternate;
+  }
+  .sweep {
+    transform-origin: 300px 97px;
+    animation: sweep 1.4s ease-in-out infinite alternate;
+  }
+  @keyframes flight {
+    from { transform: translateX(-82px); }
+    to { transform: translateX(82px); }
+  }
+  @keyframes sweep {
+    to { transform: rotate(-78deg); }
+  }
+</style>

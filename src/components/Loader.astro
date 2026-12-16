@@ -1,0 +1,45 @@
+<div class="media-loader" role="status" aria-label="Загрузка"></div>
+
+<style>
+  .media-loader {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    margin: auto;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #10100fdb;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+  }
+  :global([aria-busy="true"]) > .media-loader {
+    visibility: visible;
+    opacity: 1;
+    transition: visibility 0s 250ms, opacity 140ms 250ms;
+  }
+  .media-loader::before {
+    content: '';
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #f6c76c40;
+    border-top-color: var(--gold);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global([aria-busy="true"]) > .media-loader::before {
+      animation: spin 850ms linear infinite;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global([aria-busy="true"]) > .media-loader {
+      transition: visibility 0s 250ms !important;
+    }
+  }
+  @keyframes spin {
+    to { transform: rotate(1turn); }
+  }
+</style>

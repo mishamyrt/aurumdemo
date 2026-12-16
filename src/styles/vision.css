@@ -1,0 +1,148 @@
+.chapters {
+  background: var(--paper);
+  color: var(--night);
+  padding-inline: var(--pad);
+  --accent: #ffbe27;
+  --secondary: #bfbfbb;
+}
+.chapter {
+  display: grid;
+  grid-template-columns: 37% 56%;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space);
+  padding-top: max(var(--space), var(--header-clearance));
+}
+.chapter ~ .chapter {
+  border-top: 1px solid #14121038;
+}
+.chapter.reverse {
+  grid-template-columns: 56% 37%;
+}
+.chapter.reverse .text {
+  grid-area: 1/2;
+}
+.chapter .eyebrow {
+  font-size: clamp(14px, 1.16vw, 24px);
+  letter-spacing: -0.02em;
+  color: #68635b;
+}
+.chapter h2,
+#workspace h2 {
+  font-size: clamp(42px, 4.35vw, 116px);
+  letter-spacing: -0.052em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.chapter h2 {
+  margin: 0.3em 0 0.4em;
+}
+.chapter p {
+  max-width: 27em;
+  color: #484640;
+}
+.chapter p + p {
+  margin-top: 1em;
+}
+.screen {
+  --stroke: #ffffff20;
+  position: relative;
+  min-width: 0;
+  background: #0b0b0b;
+  color: #fafafa;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.018em;
+  font-size: clamp(13px, 1.06vw, 25px);
+  padding: 1.65em;
+  border-radius: 1.25em;
+  box-shadow:
+    0 12px 25px -12px #30240c26,
+    0 40px 65px -40px #30240c55;
+}
+.screen .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75em;
+  flex-wrap: wrap;
+}
+.screen h3 {
+  font-size: 1.36em;
+  font-weight: 550;
+  letter-spacing: -0.032em;
+  line-height: 1.15;
+}
+.screen .muted {
+  color: var(--secondary);
+}
+.screen .panel {
+  border: 1px solid var(--stroke);
+  border-radius: 0.85em;
+  background: #1a1a1a;
+  padding: 1.03em 1.15em;
+}
+.screen .metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75em;
+  margin: 1.35em 0 0.8em;
+}
+.screen .metrics strong {
+  display: block;
+  font-size: 2.08em;
+  font-weight: 520;
+  letter-spacing: -0.045em;
+  margin-top: 0.18em;
+}
+.screen .metrics strong small {
+  font-size: 0.72em;
+}
+.screen .fine {
+  font-size: 0.9em;
+  color: var(--secondary);
+  line-height: 1.42;
+}
+.screen button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+@media (max-width: 950px) {
+  .chapter,
+  .chapter.reverse {
+    grid-template-columns: 100%;
+    gap: 34px;
+  }
+  .chapter.reverse .text {
+    grid-area: auto;
+  }
+  .chapter h2,
+  #workspace h2 {
+    font-size: clamp(38px, 7vw, 72px);
+    max-width: 14em;
+  }
+  .chapter p {
+    max-width: 36em;
+  }
+  .screen {
+    font-size: clamp(13px, 1.95vw, 18px);
+  }
+}
+@media (max-width: 540px) {
+  .screen {
+    padding: 1.1em;
+    margin-inline: -1.6vw;
+  }
+  .screen .panel {
+    padding: 0.95em;
+  }
+  .screen .metrics {
+    gap: 0.52em;
+    margin-block: 1em 0.58em;
+  }
+  .screen .metrics .muted {
+    font-size: 0.9em;
+  }
+  .screen .metrics strong {
+    font-size: 1.7em;
+  }
+}

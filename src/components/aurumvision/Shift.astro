@@ -1,0 +1,611 @@
+---
+import Counter from "../Counter.astro";
+import Loader from "../Loader.astro";
+import { equipment } from "../../data/shift";
+const count = equipment.reduce((sum, row) => sum + row.count, 0);
+const format = new Intl.NumberFormat("ru-RU", { useGrouping: "always" });
+const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
+---
+
+<figure aria-label="Как АурумВижн считает подачи песков" data-stage="0">
+    <div class="stages" role="group" aria-label="Этапы видеоаналитики">
+        {["Распознавание", "Учёт подач", "Объём за смену"].map((name, i) => (
+            <button type="button" aria-pressed={i === 0}>
+                {name}
+            </button>
+        ))}
+    </div>
+    <div class="scene">
+        <Loader />
+        <video playsinline muted preload="none" hidden></video>
+        <div class="overview">
+            <img
+                class="poster"
+                src="/images/aurumvision/truck-overview.jpg"
+                width="1200"
+                height="780"
+                alt=""
+                loading="lazy"
+            />
+            <canvas width="1200" height="780" aria-hidden="true"></canvas>
+            <div class="focus"></div>
+            <strong class="name">Самосвал</strong>
+        </div>
+        <div class="pair" hidden>
+            <img
+                class="poster"
+                src="/images/aurumvision/truck-cameras.jpg"
+                width="1200"
+                height="780"
+                alt=""
+                loading="lazy"
+            />
+            <canvas width="1200" height="780" aria-hidden="true"></canvas>
+            {["Камера 01", "Камера 02"].map((label) => (
+                <div class="cam">
+                    {label}
+                    <span class="focus"></span>
+                </div>
+            ))}
+            <svg viewBox="0 0 1200 780" fill="none" aria-hidden="true">
+                {[false, true].map((flip) => (
+                    <g
+                        transform={
+                            flip ? "translate(1200 0) scale(-1 1)" : undefined
+                        }
+                    >
+                        <path
+                            d="M315 544V586Q315 612 341 612H572Q600 612 600 640V674"
+                            stroke="#afa389"
+                            stroke-width="2.5"
+                        />
+                        <path
+                            class="pulse"
+                            d="M315 544V586Q315 612 341 612H572Q600 612 600 640V674"
+                            pathLength="1"
+                            stroke="#c77c13"
+                            stroke-width="5"
+                        />
+                        <circle cx="315" cy="544" r="8" fill="#ffb72b" />
+                    </g>
+                ))}
+            </svg>
+            <div class="event">
+                +1 подача <b>≈ 30 м³</b>
+            </div>
+        </div>
+        <div class="report" hidden>
+            <div class="totals">
+                <div>
+                    Расчётный объём
+                    <strong>
+                        <Counter inline value={format.format(volume)} /> м³
+                    </strong>
+                </div>
+                <div>
+                    Смена 07:00 – <time>19:00</time>
+                    <strong>
+                        <Counter inline value={format.format(count)} /> подачи
+                    </strong>
+                </div>
+            </div>
+            <div class="columns" aria-hidden="true">
+                <span>Техника</span>
+                <span>Подачи</span>
+                <span>Объём</span>
+            </div>
+            {equipment.map((row) => (
+                <button
+                    type="button"
+                    class="row"
+                    aria-label={`${row.label}, подач — ${row.count}, объём — ${row.volume} м³. Смотреть подачу`}
+                >
+                    <span>
+                        <img
+                            src={`/images/aurumvision/${row.id}.webp`}
+                            alt=""
+                            loading="lazy"
+                            width="320"
+                            height="268"
+                        />
+                        {row.label}
+                    </span>
+                    <span>
+                        <Counter inline value={format.format(row.count)} />
+                    </span>
+                    <span>
+                        <Counter inline value={format.format(row.volume)} /> м³
+                    </span>
+                    <svg
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                        aria-hidden="true"
+                    >
+                        <path d="M6 4 16 10 6 16Z" />
+                    </svg>
+                </button>
+            ))}
+        </div>
+    </div>
+    <figcaption>
+        <button class="play" type="button" aria-label="Воспроизвести">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M5 2.5 17 10 5 17.5Z" />
+                <path d="M4.5 3h4v14h-4zm7 0h4v14h-4z" />
+            </svg>
+        </button>
+        <span class="note">
+            {["Промприбор № 17", "Две камеры, одна подача", "Выберите технику"].map((text, i) => (
+                <span aria-hidden={i !== 0}>{text}</span>
+            ))}
+        </span>
+        <button class="next" type="button">
+            <span>
+                {["Как считают подачи", "Объём за смену", "Смотреть снова"].map((text, i) => (
+                    <span aria-hidden={i !== 0}>{text}</span>
+                ))}
+            </span>
+            <svg
+                width="19"
+                height="16"
+                viewBox="0 0 19 16"
+                fill="none"
+                aria-hidden="true"
+            >
+                <path
+                    d="M0 8h17m-7-7 7 7-7 7"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                />
+            </svg>
+        </button>
+    </figcaption>
+    <div class="video-error" role="status" hidden>Видео не загрузилось. Нажмите ▶ ещё раз.</div>
+</figure>
+<script>
+    import { mountShift } from "../../scripts/vision-shift";
+    mountShift(document.querySelector<HTMLElement>("#aurumvision figure")!);
+</script>
+
+<style>
+    figure {
+        position: relative;
+        margin: 0;
+        width: 100%;
+        min-width: 0;
+        max-width: 1200px;
+        justify-self: center;
+        font-size: clamp(14px, 1.16vw, 26px);
+        letter-spacing: -0.02em;
+        --amber: #ffbd36;
+    }
+    .stages,
+    figcaption {
+        display: flex;
+        align-items: center;
+        gap: 1em;
+        margin-inline: 5%;
+    }
+    .stages {
+        color: #716f67;
+        font-weight: 480;
+    }
+    button {
+        letter-spacing: inherit;
+    }
+    .stages button {
+        min-height: 44px;
+        white-space: nowrap;
+        transition: var(--color-transition), font-weight 0.3s;
+    }
+    .stages button + button {
+        flex: 1 0 auto;
+        display: flex;
+        align-items: center;
+        gap: inherit;
+    }
+    .stages button + button:before {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #cbc9bd;
+    }
+    .stages button[aria-pressed="true"],
+    .stages button:hover {
+        color: var(--night);
+    }
+    .stages button[aria-pressed="true"] {
+        font-weight: 620;
+    }
+    .scene {
+        container-type: inline-size;
+        position: relative;
+        isolation: isolate;
+        aspect-ratio: 1200/780;
+        background: var(--paper);
+    }
+    canvas,
+    .poster,
+    .overview,
+    .pair,
+    .pair svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+    [hidden] {
+        display: none;
+    }
+    .overview,
+    .pair,
+    .report {
+        transition:
+            opacity 0.46s ease-in-out 0.08s,
+            transform 0.6s cubic-bezier(0.22, 0.8, 0.25, 1),
+            display 0.38s allow-discrete;
+    }
+    .scene > div[hidden] {
+        opacity: 0;
+        transition: opacity 0.38s ease-in-out, transform 0.38s ease-in, display 0.38s allow-discrete;
+        transform: scale(0.98);
+        pointer-events: none;
+    }
+    .report .row {
+        transition: opacity 0.4s, transform 0.5s ease-out;
+    }
+    .report .row + .row { transition-delay: 0.12s; }
+    .report .row:last-child { transition-delay: 0.18s; }
+    @starting-style {
+        .scene > div:not([hidden]) {
+            opacity: 0;
+            transform: translateY(0.45em) scale(0.99);
+        }
+        .report .row {
+            opacity: 0;
+            transform: translateY(0.6em);
+        }
+    }
+    .overview,
+    .pair {
+        background: var(--paper);
+    }
+    canvas,
+    .poster {
+        mix-blend-mode: multiply;
+        clip-path: inset(2px);
+    }
+    .focus {
+        position: absolute;
+        --edge: linear-gradient(var(--amber), var(--amber));
+        background:
+            var(--edge) left top,
+            var(--edge) left bottom,
+            var(--edge) right top,
+            var(--edge) right bottom,
+            var(--edge) left top,
+            var(--edge) left bottom,
+            var(--edge) right top,
+            var(--edge) right bottom;
+        background-repeat: no-repeat;
+        background-size:
+            2.6cqw 2px,
+            2.6cqw 2px,
+            2.6cqw 2px,
+            2.6cqw 2px,
+            2px 2.6cqw,
+            2px 2.6cqw,
+            2px 2.6cqw,
+            2px 2.6cqw;
+        filter: drop-shadow(0 1px 2px #30240d99);
+    }
+    .overview .focus {
+        inset: var(--box, 14% 50% 34% 15%);
+    }
+    .name,
+    .event {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        font-weight: 510;
+        gap: 0.65em;
+        border-radius: 999px;
+        color: var(--paper);
+        background: var(--night);
+        padding: 0.68em 1em;
+        box-shadow: 0 4px 16px #21190326;
+    }
+    .name {
+        top: 4%;
+        left: 5%;
+        font-size: 0.92em;
+    }
+    .name:before,
+    .cam:before {
+        content: "";
+        display: inline-block;
+        width: 0.55em;
+        height: 0.55em;
+        border-radius: 50%;
+        background: #90c68c;
+    }
+    .cam {
+        position: absolute;
+        top: 0;
+        left: 3.5%;
+        width: 45.5%;
+        height: 11.28%;
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        color: #59564d;
+        font-size: 0.86em;
+        font-weight: 500;
+    }
+    .cam:before {
+        background: #648050;
+    }
+    .cam + .cam {
+        left: 51%;
+    }
+    .cam .focus {
+        inset: 141% 13% -470% 10%;
+        --amber: #ffcb54;
+    }
+    .cam + .cam .focus {
+        inset: 134% 12% -452% 7%;
+    }
+    .pulse {
+        stroke-dasharray: 1;
+        stroke-dashoffset: calc(1 - var(--merge, 1));
+    }
+    .event {
+        left: 50%;
+        top: 89%;
+        transform: translate(-50%, -50%)
+            scale(calc(0.88 + var(--done, 1) * 0.12));
+        opacity: var(--done, 1);
+        white-space: nowrap;
+        font-size: clamp(13px, 2.55cqw, 30px);
+    }
+    .event b {
+        font-weight: 500;
+        color: var(--gold);
+        border-left: 1px solid #ffffff50;
+        padding-left: 0.65em;
+    }
+    .report {
+        position: absolute;
+        inset: 4% 5%;
+        font-size: clamp(12px, 2.6cqw, 32px);
+        font-variant-numeric: tabular-nums;
+        grid-template-rows: 34% 12% repeat(3, 1fr);
+    }
+    .report:not([hidden]) {
+        display: grid;
+    }
+    .totals::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 2px;
+        background: #cf8c28;
+        transform-origin: left;
+        animation: fill 705ms cubic-bezier(0.18, 0.65, 0.25, 1);
+    }
+    @keyframes fill {
+        from {
+            transform: scaleX(0);
+        }
+        to {
+            transform: scaleX(1);
+        }
+    }
+    .totals {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        color: #605d55;
+        align-items: center;
+    }
+    .totals strong {
+        display: block;
+        white-space: nowrap;
+        margin-top: 0.14em;
+        font-size: 7.6cqw;
+        font-weight: 490;
+        line-height: 1.04;
+        letter-spacing: -0.047em;
+        color: var(--ochre);
+    }
+    .totals div + div {
+        text-align: right;
+    }
+    .totals div + div strong {
+        color: var(--night);
+    }
+    .columns,
+    .row {
+        display: grid;
+        grid-template-columns: 48% 16% 26% 10%;
+        align-items: center;
+        text-align: right;
+    }
+    .columns {
+        font-size: 0.91em;
+        color: #605d55;
+    }
+    .columns span:first-child,
+    .row span:first-child {
+        text-align: left;
+    }
+    .row {
+        border-top: 1px solid #14121030;
+        font-weight: 500;
+        font-size: 1.08em;
+    }
+    .row > span:first-child {
+        display: flex;
+        align-items: center;
+        gap: 0.55em;
+    }
+    .row img {
+        width: 12cqw;
+        height: auto;
+        transition: transform 0.28s;
+    }
+    .row svg {
+        transition: var(--color-transition);
+        justify-self: end;
+        width: 1.75em;
+        height: 1.75em;
+        border-radius: 100%;
+        padding: 0.28em;
+        background: #e4e0d6;
+    }
+    .row:hover svg,
+    .row:focus-visible svg {
+        color: var(--paper);
+        background: var(--night);
+    }
+    .row:hover img {
+        transform: scale(1.09);
+    }
+    figcaption {
+        position: relative;
+        gap: 0.85em;
+        margin-top: 0.4em;
+    }
+    .play {
+        position: absolute;
+        left: 0;
+        transition: var(--color-transition), opacity 0.18s, display 0.18s allow-discrete;
+    }
+    .play[hidden] {
+        opacity: 0;
+        pointer-events: none;
+    }
+    @starting-style {
+        .play:not([hidden]) {
+            opacity: 0;
+        }
+    }
+    .play:not([hidden]) {
+        display: grid;
+        place-items: center;
+        width: 2.7em;
+        height: 2.7em;
+        border-radius: 50%;
+        background: #e2ded3;
+    }
+    .play svg {
+        width: 1.2em;
+    }
+    .play path + path,
+    .playing .play path:first-child {
+        display: none;
+    }
+    .playing .play path + path {
+        display: block;
+    }
+    .note {
+        color: #5d5b54;
+        pointer-events: none;
+    }
+    .note span {
+        font-size: 0.88em;
+    }
+    .play:not([hidden]) + .note span:not(:last-child) {
+        padding-left: calc((2.7em + 0.85em) / 0.88);
+    }
+    .note,
+    .next > span {
+        display: grid;
+        align-items: center;
+    }
+    figcaption span[aria-hidden] {
+        grid-area: 1 / 1;
+        transition: opacity 0.22s 0.14s;
+    }
+    figcaption span[aria-hidden="true"] {
+        opacity: 0;
+        transition: opacity 0.14s;
+    }
+    .next {
+        flex: none;
+        margin-left: auto;
+        background: var(--night);
+        color: var(--paper);
+        border-radius: 999px;
+        min-height: max(42px, 2.85em);
+        padding: 0 1.15em 0 1.32em;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.8em;
+    }
+    .next svg {
+        width: 1em;
+        height: auto;
+    }
+    .next:hover {
+        background: #494333;
+    }
+    .play:hover {
+        background: #d6d1c6;
+    }
+    button:focus-visible {
+        outline: 2px solid var(--ochre);
+        outline-offset: 3px;
+    }
+    @media (max-width: 900px) {
+        figure {
+            max-width: 660px;
+        }
+    }
+    @media (max-width: 600px) {
+        .stages,
+        figcaption {
+            margin-inline: 0;
+        }
+        .scene {
+            margin-inline: -4vw;
+        }
+        .stages {
+            font-size: clamp(11px, 3.54vw, 14px);
+            gap: 0.5em;
+        }
+        .next {
+            padding-inline: 1em;
+            gap: 0.55em;
+        }
+        .note span {
+            font-size: 0.81em;
+        }
+        .note span:not(:last-child) {
+            display: none;
+        }
+        .report {
+            inset: 2% 4% 3%;
+        }
+        .row {
+            font-size: 1em;
+        }
+        .row img {
+            width: 11cqw;
+        }
+        .row > span:first-child {
+            gap: 0.35em;
+        }
+        .totals strong {
+            font-size: 7cqw;
+        }
+        .name {
+            font-size: 0.86em;
+        }
+        .cam {
+            font-size: 0.8em;
+        }
+    }
+</style>

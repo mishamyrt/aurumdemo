@@ -1,0 +1,21 @@
+---
+interface Props {
+  id: string
+  step: number
+  name: string
+  title: string
+}
+const { id, step, name, title } = Astro.props
+---
+
+<section {id} data-step={step} data-name={name} aria-labelledby={id + '-title'}>
+  <div class="copy">
+    <div class="eyebrow">{name}</div>
+    <h2 id={id + '-title'}>{title}</h2>
+    <slot />
+  </div>
+  <div class="mobile-model"></div>
+  <div class="tools">
+    <slot name="controls" />
+  </div>
+</section>

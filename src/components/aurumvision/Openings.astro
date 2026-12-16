@@ -1,0 +1,146 @@
+---
+import SegmentedControl from '../SegmentedControl.astro'
+const devices = [
+  {
+    id: 17,
+    days: [
+      [24, 0],
+      [18, 4],
+      [32, 0],
+    ],
+  },
+  {
+    id: 24,
+    days: [
+      [16, 0],
+      [22, 0],
+      [20, 0],
+    ],
+  },
+]
+const duration = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} ч ${m % 60} мин` : `${m} мин`)
+---
+
+<section class="chapter reverse" id="openings">
+  <div class="text">
+    <div class="eyebrow">Служба безопасности</div>
+    <h2>Какие записи проверить?</h2>
+    <p>
+      АурумВижн отмечает, когда колода промприбора открыта и есть ли рядом люди. Сотрудник службы
+      безопасности видит сводку по приборам и может выбрать день для проверки.
+    </p>
+    <p>
+      Например, 17 сентября колода была открыта 18 минут. Четыре из них система не видела людей в кадре.
+      Что происходило в это время, можно выяснить по записи.
+    </p>
+    <a class="link" href="#workspace">
+      Посмотреть плеер
+      <svg
+        viewBox="0 0 16 16"
+        width="17"
+        height="17"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        aria-hidden="true"
+      >
+        <path d="M8 1v13M2 8l6 6 6-6" />
+      </svg>
+    </a>
+  </div>
+  <div class="screen">
+    <div class="bar">
+      <h3>Открытие колоды</h3>
+      <SegmentedControl
+        variant="panel"
+        label="Промприбор"
+        selected={0}
+        options={devices.map(({ id }) => ({ label: `№ ${id}`, controls: `device-${id}` }))}
+      />
+    </div>
+    <div aria-live="polite">
+      {devices.map(({ id, days }, i) => {
+        const total = (index: number) => duration(days.reduce((sum, d) => sum + d[index], 0))
+        return (
+          <div id={`device-${id}`} hidden={i !== 0}>
+            <div class="metrics">
+              <div class="panel">
+                <span class="muted">Колода открыта</span>
+                <strong>{total(0)}</strong>
+              </div>
+              <div class="panel">
+                <span class="muted">Без людей в кадре</span>
+                <strong>{total(1)}</strong>
+              </div>
+            </div>
+            <div class="panel">
+              <table aria-label={`Открытия колоды на приборе № ${id}`}>
+                <thead class="fine">
+                  <tr>
+                    <th>Дата видео</th>
+                    <th>Открыта</th>
+                    <th>Без людей</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {days.map(([open, alone], j) => (
+                    <tr>
+                      <td>{16 + j} сентября</td>
+                      <td>{duration(open)}</td>
+                      <td>
+                        <span class:list={{ marked: alone > 0 }}>{duration(alone)}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  </div>
+</section>
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: right;
+  }
+  th {
+    font-weight: 450;
+    padding: 0.25em 0 1em;
+  }
+  td {
+    border-top: 1px solid var(--stroke);
+    padding: 1.15em 0;
+  }
+  tr:last-child td {
+    padding-bottom: 0.38em;
+  }
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+  .marked {
+    color: var(--accent);
+    background: #ffbf241a;
+    padding: 0.35em 0.62em;
+    border-radius: 0.38em;
+  }
+  .link {
+    margin-top: 1.65em;
+    color: #89500f;
+  }
+  .link:hover {
+    color: var(--night);
+  }
+  @media (max-width: 450px) {
+    .metrics strong {
+      font-size: 1.45em;
+    }
+    .metrics .muted {
+      font-size: 0.84em;
+    }
+  }
+</style>

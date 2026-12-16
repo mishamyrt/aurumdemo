@@ -1,0 +1,59 @@
+---
+// Cross-sections of a square of terrain, from the far edge to the viewer.
+const profiles = Array.from({ length: 41 }, (_, i) => {
+  const v = i / 40
+  const points = Array.from({ length: 49 }, (_, j) => {
+    const u = j / 48
+    const peak = (x: number, y: number, r: number) =>
+      Math.exp(-((u - x) ** 2 + (v - y) ** 2) / r)
+    const z = 78 * peak(.36, .44, .042) + 56 * peak(.68, .3, .035)
+      + 34 * peak(.71, .72, .021) + 16 * peak(.17, .75, .012)
+    const x = 130 + (u - v) * 124
+    const y = 55 + (u + v) * 61 - z * (1 + 0.07 * Math.cos(30 * u + Math.sin(v * 16)))
+    return `${Math.round(x)} ${Math.round(y * 10) / 10}`
+  })
+  return 'M' + points.join(' ')
+})
+---
+
+<svg viewBox="0 0 260 195" aria-hidden="true" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="relief-height" x1="0" x2="0" y1="22" y2="183" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffe2a1" />
+      <stop offset=".54" stop-color="#dfaa50" />
+      <stop offset="1" stop-color="#735632" />
+    </linearGradient>
+  </defs>
+  <g stroke="#826132">
+    <path d="M6 121 130 182 254 121M6 126 130 187 254 126" />
+  </g>
+  <g stroke="url(#relief-height)">
+    {profiles.map((path, i) => <path d={path} pathLength="1" style={`--start:${i}%`} />)}
+  </g>
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 80%;
+    margin-left: -2%;
+  }
+  @supports (animation-timeline: view()) {
+    svg {
+      view-timeline-name: --relief;
+    }
+    path[pathLength] {
+      stroke-dasharray: 1;
+      animation: trace linear both;
+      animation-timeline: --relief;
+      animation-range: entry var(--start) entry calc(var(--start) + 60%);
+    }
+    @keyframes trace {
+      from { stroke-dashoffset: 1; }
+      to { stroke-dashoffset: 0; }
+    }
+  }
+  @media (max-width: 720px) {
+    svg { display: none; }
+  }
+</style>

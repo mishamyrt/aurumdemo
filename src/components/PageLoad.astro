@@ -1,0 +1,26 @@
+---
+import transitions from '../styles/transitions.css?inline'
+---
+
+<style is:inline set:html={transitions} />
+<script is:inline>
+  // Set the background before the first paint. Never wait for below-the-fold media.
+  (() => {
+    const root = document.documentElement
+    root.dataset.starting = ''
+    const indicator = setTimeout(() => root.dataset.starting = 'slow', 250)
+    const limit = setTimeout(reveal, 1800)
+    function reveal() {
+      clearTimeout(indicator)
+      clearTimeout(limit)
+      delete root.dataset.starting
+    }
+    document.addEventListener('DOMContentLoaded', () => document.fonts.ready.then(reveal), { once: true })
+    // The incoming page must be visible when the browser takes its transition snapshot.
+    window.addEventListener('pagereveal', event => {
+      if (event.viewTransition) reveal()
+    }, { once: true })
+    window.addEventListener('pagehide', reveal, { once: true })
+    document.addEventListener('focusin', reveal, { once: true })
+  })()
+</script>

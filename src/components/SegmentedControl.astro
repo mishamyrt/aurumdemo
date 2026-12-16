@@ -1,0 +1,186 @@
+---
+interface Props {
+    label: string;
+    options: (string | { label: string; controls: string })[];
+    selected?: number;
+    name?: string;
+    variant?: "pill" | "panel";
+}
+
+const { label, options, selected = 0, name, variant = "pill" } = Astro.props;
+const items = options.map((option) =>
+    typeof option === "string"
+        ? { label: option, controls: undefined }
+        : option,
+);
+---
+
+<div
+    class:list={["segments", variant === "panel" ? "tabs" : "choices"]}
+    role="group"
+    aria-label={label}
+>
+    {items.map((item, i) => (
+        <button
+            type="button"
+            class="segment"
+            aria-pressed={i === selected}
+            aria-controls={item.controls}
+            {...(name ? { ["data-" + name]: i } : {})}
+        >
+            {item.label}
+        </button>
+    ))}
+    <div class="highlight" aria-hidden="true">
+        {items.map((item) => (
+            <span class="segment">{item.label}</span>
+        ))}
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll<HTMLElement>(".segments").forEach((group) => {
+        const buttons = [...group.querySelectorAll("button")];
+        const highlight = group.querySelector<HTMLElement>(".highlight")!;
+        let current: HTMLButtonElement | undefined;
+
+        function align(animate: boolean) {
+            const active = buttons.find(
+                (button) => button.getAttribute("aria-pressed") === "true",
+            );
+            if (!active || (animate && active === current)) return;
+            const track = group.getBoundingClientRect();
+            if (!track.width) return;
+            const rect = active.getBoundingClientRect();
+            highlight.classList.toggle("moving", animate && !!current);
+            highlight.style.setProperty(
+                "--start",
+                ((rect.left - track.left) / track.width) * 100 + "%",
+            );
+            highlight.style.setProperty(
+                "--end",
+                ((track.right - rect.right) / track.width) * 100 + "%",
+            );
+            group.classList.add("ready");
+            current = active;
+        }
+
+        buttons.forEach((button) => {
+            button.addEventListener("click", () => {
+                for (const item of buttons) {
+                    const pressed = item === button;
+                    if (item.getAttribute("aria-pressed") !== String(pressed))
+                        item.setAttribute("aria-pressed", String(pressed));
+                    const panel = item.getAttribute("aria-controls");
+                    if (panel)
+                        document.getElementById(panel)!.hidden = !pressed;
+                }
+            });
+        });
+
+        // Map and journal interactions also change the selection without a button click.
+        const selection = new MutationObserver(() => align(true));
+        selection.observe(group, {
+            subtree: true,
+            attributeFilter: ["aria-pressed"],
+        });
+        const resize = new ResizeObserver(() => align(false));
+        buttons.forEach((button) =>
+            resize.observe(button, { box: "border-box" }),
+        );
+        align(false);
+    });
+</script>
+
+<style>
+    .segments {
+        --inset: 4px;
+        --radius: 999px;
+        --active-bg: var(--ink, var(--night));
+        --active-fg: var(--paper);
+        --hover: rgb(255 252 245 / 50%);
+        position: relative;
+        border-radius: var(--radius);
+        background: #dfded5;
+        gap: 2px;
+    }
+    .segments,
+    .highlight {
+        display: flex;
+        padding: var(--inset);
+    }
+    .segment {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: auto;
+        font-weight: 500;
+        letter-spacing: inherit;
+        border-radius: var(--radius);
+        min-height: 2.68em;
+        padding: 0.55em 0.62em;
+        text-align: center;
+    }
+    .segments button:hover {
+        background: var(--hover);
+    }
+    .segments button:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
+    .segments:not(.ready) button[aria-pressed="true"],
+    .highlight {
+        color: var(--active-fg);
+        background: var(--active-bg);
+    }
+    /* Clip a second row of labels so contrast follows the moving edge. */
+    .highlight {
+        position: absolute;
+        inset: 0;
+        gap: inherit;
+        pointer-events: none;
+        user-select: none;
+        clip-path: inset(
+            var(--inset) var(--end) var(--inset) var(--start) round
+                var(--radius)
+        );
+    }
+    .segments:not(.ready) .highlight {
+        visibility: hidden;
+    }
+    .highlight.moving {
+        transition: clip-path 360ms cubic-bezier(0.22, 0.8, 0.25, 1);
+    }
+    .tabs {
+        --inset: 3px;
+        --radius: 0.44em;
+        --active-bg: var(--accent);
+        --active-fg: #141414;
+        --hover: #ffffff1a;
+        gap: 3px;
+        background: #232323;
+        border-radius: 0.65em;
+    }
+    .tabs .segment {
+        min-height: 0;
+        padding: 0.68em 0.93em;
+        font-weight: 510;
+        font-size: 0.95em;
+        line-height: 1.1;
+    }
+    @media (max-width: 950px) {
+        .choices .segment {
+            padding-inline: 0.25em;
+        }
+    }
+    @media (max-width: 540px) {
+        .tabs .segment {
+            min-height: 36px;
+        }
+    }
+    @media (max-width: 360px) {
+        .choices .segment {
+            min-height: 38px;
+        }
+    }
+</style>

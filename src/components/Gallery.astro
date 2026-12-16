@@ -1,0 +1,357 @@
+---
+import type { Product } from "../data/products";
+import Loader from "./Loader.astro";
+interface Props {
+    product: Product;
+}
+const { product } = Astro.props;
+---
+
+<product-gallery role="group" aria-label={`Скриншоты — ${product.name}`}>
+    <div class="stage">
+        {product.slides.map(([file, caption], i) => (
+            <a
+                class="shot"
+                href={`/images/${product.id}/${file}`}
+                hidden={i !== 0}
+                aria-label={`Увеличить — ${caption}`}
+            >
+                <img
+                    src={`/images/${product.id}/${file}`}
+                    alt={caption}
+                    loading="lazy"
+                    decoding="async"
+                />
+            </a>
+        ))}
+        <Loader />
+    </div>
+    <div class="controls">
+        <div class="description">
+            <div class="dots" role="group" aria-label="Выбор скриншота">
+                {product.slides.map(([, caption], i) => (
+                    <button
+                        type="button"
+                        aria-label={caption}
+                        aria-current={i === 0 ? "true" : "false"}
+                    >
+                        <span></span>
+                    </button>
+                ))}
+            </div>
+            <div class="captions" aria-live="off">
+                {product.slides.map(([, caption], i) => (
+                    <span aria-hidden={i !== 0}>{caption}</span>
+                ))}
+            </div>
+        </div>
+        <div class="arrows">
+            {["Предыдущий скриншот", "Следующий скриншот"].map((label) => (
+                <button aria-label={label}>
+                    <svg
+                        width="26"
+                        height="22"
+                        viewBox="0 0 26 22"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        aria-hidden="true"
+                    >
+                        <path d="M1 11h23M14 1l10 10-10 10" />
+                    </svg>
+                </button>
+            ))}
+        </div>
+    </div>
+    <dialog aria-label={product.name}>
+        <button class="close" aria-label="Закрыть">
+            ×
+        </button>
+        <div class="expanded"></div>
+    </dialog>
+</product-gallery>
+<script>
+    import { imageSwitcher } from "../scripts/media";
+
+    class ProductGallery extends HTMLElement {
+        private cleanup?: () => void;
+
+        connectedCallback() {
+            const shots = [
+                ...this.querySelectorAll<HTMLAnchorElement>(".shot"),
+            ];
+            const dialog = this.querySelector("dialog")!;
+            const stage = this.querySelector<HTMLElement>(".stage")!;
+            const controls = this.querySelector<HTMLElement>(".controls")!;
+            const [prev, next] =
+                this.querySelectorAll<HTMLButtonElement>(".arrows button");
+            const dots = [
+                ...controls.querySelectorAll<HTMLButtonElement>(".dots button"),
+            ];
+            const captions = controls.querySelector<HTMLElement>(".captions")!;
+            let index = 0;
+            let visible = false;
+            let started = false;
+
+            const syncPlayback = () => {
+                controls.classList.toggle(
+                    "playing",
+                    visible && !document.hidden && !dialog.open,
+                );
+            };
+            const observer = new IntersectionObserver(
+                ([entry]) => {
+                    visible = entry.intersectionRatio >= 0.3;
+                    if (visible && !started) {
+                        started = true;
+                        shots.forEach(
+                            (shot) =>
+                                (shot.querySelector("img")!.loading = "eager"),
+                        );
+                        show(index);
+                    }
+                    syncPlayback();
+                },
+                { threshold: 0.3 },
+            );
+            observer.observe(this);
+            document.addEventListener("visibilitychange", syncPlayback);
+            this.cleanup = () => {
+                observer.disconnect();
+                document.removeEventListener("visibilitychange", syncPlayback);
+            };
+
+            const { show, move } = imageSwitcher(stage, shots, (i) => {
+                const focused = document.activeElement;
+                index = i;
+                shots.forEach((shot, j) => {
+                    shot.hidden = index !== j;
+                    dots[j].ariaCurrent = String(index === j);
+                    captions.children[j].ariaHidden = String(index !== j);
+                });
+                if (shots.includes(focused as HTMLAnchorElement))
+                    shots[index].focus();
+                if (dots.includes(focused as HTMLButtonElement))
+                    dots[index].focus();
+            });
+            dots.forEach((dot, i) => {
+                dot.onclick = () => show(i);
+                dot.onanimationend = () => show(i + 1);
+            });
+            prev.onclick = () => move(-1);
+            next.onclick = () => move(1);
+            this.onkeydown = (e) => {
+                if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                e.preventDefault();
+                move(e.key === "ArrowLeft" ? -1 : 1);
+            };
+            let startX = 0,
+                startY = 0;
+            stage.ontouchstart = (e) => {
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+            };
+            stage.ontouchend = (e) => {
+                const dx = e.changedTouches[0].clientX - startX;
+                const dy = e.changedTouches[0].clientY - startY;
+                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5)
+                    move(dx < 0 ? 1 : -1);
+            };
+            shots.forEach(
+                (shot) =>
+                    (shot.onclick = (e) => {
+                        if (dialog.open) {
+                            e.preventDefault();
+                            dialog.close();
+                            return;
+                        }
+                        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                        e.preventDefault();
+                        this.style.minHeight = this.offsetHeight + "px";
+                        dialog
+                            .querySelector(".expanded")!
+                            .append(stage, controls);
+                        dialog.showModal();
+                        syncPlayback();
+                    }),
+            );
+            dialog.querySelector<HTMLButtonElement>(".close")!.onclick = () =>
+                dialog.close();
+            dialog.onclick = (e) => {
+                if (e.target === dialog) dialog.close();
+            };
+            dialog.onclose = () => {
+                this.prepend(stage, controls);
+                this.style.minHeight = "";
+                syncPlayback();
+                shots[index].focus({ preventScroll: true });
+            };
+        }
+        disconnectedCallback() {
+            this.cleanup?.();
+        }
+    }
+    customElements.define("product-gallery", ProductGallery);
+</script>
+<style>
+    product-gallery {
+        display: block;
+        min-width: 0;
+    }
+    .stage {
+        position: relative;
+        display: grid;
+        align-items: center;
+        aspect-ratio: 1.83;
+        touch-action: pan-y pinch-zoom;
+    }
+    .shot {
+        cursor: zoom-in;
+    }
+    img {
+        width: 100%;
+        aspect-ratio: auto 1.83;
+        box-shadow: 0 12px 32px #46381719;
+        border-radius: 12px;
+    }
+    .controls,
+    .description,
+    .arrows {
+        display: flex;
+        align-items: center;
+    }
+    .controls {
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 14px;
+        min-height: 56px;
+    }
+    .description {
+        gap: 1.5vw;
+        font-size: clamp(14px, 1vw, 20px);
+        letter-spacing: -0.018em;
+    }
+    .captions {
+        display: grid;
+        align-items: center;
+    }
+    .captions span {
+        grid-area: 1 / 1;
+    }
+    .captions [aria-hidden="true"] {
+        visibility: hidden;
+    }
+    .dots {
+        display: flex;
+        flex-shrink: 0;
+        margin-inline: -8px;
+    }
+    .dots button {
+        display: grid;
+        place-items: center;
+        height: 44px;
+        width: 24px;
+        transition:
+            var(--color-transition),
+            width 0.32s ease;
+    }
+    .dots span {
+        width: calc(100% - 16px);
+        height: 8px;
+        background: #f3f1ea66;
+        border-radius: 999px;
+        overflow: hidden;
+        transition: background-color var(--hover-fade);
+    }
+    .dots button:is(:hover, :focus-visible) span {
+        background: #f3f1eab3;
+    }
+    .dots [aria-current="true"] {
+        width: 64px;
+    }
+    .dots [aria-current="true"] span::before {
+        content: "";
+        display: block;
+        height: 100%;
+        background: var(--gold);
+        border-radius: inherit;
+        animation: fill 6s linear forwards paused;
+    }
+    product-gallery:not(:has(:focus-visible))
+        .stage:not([aria-busy]) + .playing
+        .dots
+        [aria-current="true"]
+        span::before {
+        animation-play-state: running;
+    }
+    dialog .dots [aria-current="true"] span::before {
+        animation: none;
+    }
+    @keyframes fill {
+        from {
+            width: 8px;
+        }
+        to {
+            width: 100%;
+        }
+    }
+    .arrows button,
+    .close {
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+    }
+    .arrows button:first-child {
+        transform: rotate(180deg);
+    }
+    button:hover {
+        color: #ab781d;
+    }
+    dialog {
+        position: fixed;
+        padding: 0;
+        border: 0;
+        color: var(--paper);
+        background: transparent;
+        width: min(94vw, 150svh);
+        max-width: none;
+        overflow: auto;
+        max-height: 98svh;
+    }
+    dialog::backdrop {
+        background: #0b0b0af5;
+    }
+    .close {
+        margin: 0 0 16px auto;
+        font-size: 32px;
+    }
+    dialog .shot {
+        cursor: zoom-out;
+    }
+    dialog img {
+        max-height: calc(100svh - 172px);
+        object-fit: contain;
+    }
+    dialog .stage {
+        aspect-ratio: auto;
+    }
+    @media (max-width: 720px) {
+        .description {
+            display: contents;
+        }
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 4px;
+            margin-top: 8px;
+        }
+        .arrows {
+            grid-area: 1 / 2;
+        }
+        .captions {
+            grid-column: 1 / -1;
+        }
+    }
+</style>

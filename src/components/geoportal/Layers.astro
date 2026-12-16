@@ -1,0 +1,76 @@
+---
+import SegmentedControl from '../SegmentedControl.astro'
+import Chapter from './Chapter.astro'
+import { mapLayers } from '../../data/geo'
+---
+
+<Chapter id="layers" step={1} name="Карта участка" title="Что уже известно об участке?">
+  <p>
+    Геолог совмещает ортофотоплан, модель рельефа и данные прошлых исследований. На одной карте видно,
+    как подъехать к участку, где проходит русло и где уже нашли золото.
+  </p>
+  <div slot="controls">
+    <SegmentedControl name="layer" label="Слой карты" options={mapLayers.map(({ name }) => name)} />
+    <div class="legend" aria-live="polite">
+      <span class="boundary">Граница лицензии</span>
+      {mapLayers.map(({ symbol, feature }, i) => (
+        <span data-feature={symbol} hidden={i !== 0}>
+          {feature}
+        </span>
+      ))}
+    </div>
+  </div>
+</Chapter>
+<style>
+  .legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.72em 1.4em;
+    font-size: 0.94em;
+    color: var(--dim);
+  }
+  .legend span:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+  }
+  .legend span::before {
+    content: '';
+    width: 1.55em;
+    height: 0.82em;
+    border-radius: 0.2em;
+  }
+  .legend .boundary::before {
+    height: 0;
+    border-top: 2px dashed #716f62;
+    border-radius: 0;
+  }
+  .legend [data-feature='road']::before {
+    height: 0.42em;
+    background: #f6e2bb;
+    border-block: 1px solid #735438;
+  }
+  .legend [data-feature='valley']::before {
+    background: #94cfc1;
+    border: 1px solid #4f9085;
+  }
+  .legend [data-feature='placer']::before {
+    background: #ffc34f;
+    border: 1px solid #bf8122;
+  }
+  .legend [data-feature]:not([hidden]) {
+    animation: reveal 0.32s ease-out;
+  }
+  @media (max-width: 385px) {
+    .legend {
+      display: grid;
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+  }
+</style>

@@ -1,0 +1,110 @@
+---
+import type { Product } from '../../data/products'
+import Facts from '../Facts.astro'
+import Shift from './Shift.astro'
+
+interface Props {
+  product: Product
+}
+const { product } = Astro.props
+---
+
+<article id="aurumvision" aria-labelledby="vision-title">
+  <div class="copy">
+    <h2 id="vision-title">
+      <img src="/images/product-logos/aurumvision.svg" alt="" />
+      <span>{product.name}</span>
+    </h2>
+    <h3>
+      От каждого ковша
+      <br />
+      <span>до объёма за смену</span>
+    </h3>
+    <p>{product.description}</p>
+    <Facts items={product.facts} />
+    <a class="link" href="/aurumvision/">Как работает АурумВижн</a>
+  </div>
+  <Shift />
+</article>
+
+<style>
+  article {
+    --fact-caption: #55524c;
+    --ochre: #925411;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 56% 39%;
+    justify-content: space-between;
+    align-items: center;
+    margin-inline: var(--pad);
+    padding-block: clamp(72px, 7.5vw, 170px);
+    border-top: 1px solid #14121038;
+  }
+  .copy {
+    grid-area: 1 / 2;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    font-size: clamp(22px, 2vw, 45px);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+  h2 span {
+    view-transition-name: vision-name;
+  }
+  h2 img {
+    view-transition-name: vision-mark;
+    width: 1.28em;
+  }
+  h3 {
+    font-size: min(3.66vw, 94px);
+    letter-spacing: -0.04em;
+    margin: 0.6em 0 0.4em;
+  }
+  h3 span,
+  .link {
+    color: var(--ochre);
+  }
+  p {
+    color: #45433f;
+    max-width: 24em;
+    margin-bottom: clamp(24px, 2.2vw, 52px);
+  }
+  .link {
+    margin-top: clamp(28px, 2.65vw, 60px);
+  }
+  .link:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  @media (max-width: 900px) {
+    article {
+      grid-template-columns: 100%;
+      gap: 32px;
+      padding-block: 48px;
+    }
+    .copy {
+      display: contents;
+    }
+    h3 {
+      font-size: min(9.2vw, 68px);
+      margin: -10px 0 -12px;
+    }
+    p {
+      max-width: 32em;
+      margin: 0;
+    }
+    .link,
+    .copy :global(.facts) {
+      order: 1;
+    }
+    .link {
+      justify-self: start;
+      margin-top: 0;
+    }
+  }
+</style>

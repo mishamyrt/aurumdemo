@@ -1,0 +1,324 @@
+---
+import { equipment, estimate } from '../../data/shift'
+import PillLink from '../PillLink.astro'
+import Loader from '../Loader.astro'
+---
+
+<section>
+  <div class="intro">
+    <div class="brand">
+      <img src="/images/product-logos/aurumvision.svg" alt="" />
+      <span>АурумВижн</span>
+    </div>
+    <h1>
+      Смена
+      <br />
+      <span>в цифрах</span>
+    </h1>
+    <p>
+      АурумВижн превращает записи с камер в отчёт о работе промприборов. Сравните объём подачи песков
+      днём и ночью и проверьте на видео, что происходило на участке.
+    </p>
+    <PillLink href="#production" down>
+      Сравнить смены
+    </PillLink>
+  </div>
+  <figure aria-label="Техника, которую распознаёт АурумВижн">
+    <div class="field">
+      {equipment.map(({ id, label }, i) => (
+        <div class="cloud" hidden={i !== 0}>
+          <img
+            src={`/images/aurumvision/${id}-cloud.webp`}
+            alt={label}
+            width="1500"
+            height="1100"
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : 'auto'}
+          />
+        </div>
+      ))}
+      <div class="corners"></div>
+      <Loader />
+    </div>
+    <figcaption>
+      <div class="readout" aria-live="polite">
+        {equipment.map(({ label, capacity }, i) => (
+          <span hidden={i !== 0}>
+            <b>{label}</b>≈ 
+            {estimate(1, capacity).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} м³ за подачу
+          </span>
+        ))}
+      </div>
+      {['Предыдущий тип техники', 'Следующий тип техники'].map((name) => (
+        <button type="button" aria-label={name}>
+          <svg
+            width="25"
+            height="20"
+            viewBox="0 0 25 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M1 10h22M14 1l9 9-9 9" />
+          </svg>
+        </button>
+      ))}
+    </figcaption>
+  </figure>
+</section>
+<script>
+  import { imageSwitcher } from '../../scripts/media'
+  const field = document.querySelector<HTMLElement>('.field')!
+  const figures = [...field.querySelectorAll<HTMLElement>('.cloud')]
+  const labels = document.querySelectorAll<HTMLElement>('.readout span')
+  const [prev, next] = field.parentElement!.querySelectorAll('button')
+  const { show, move } = imageSwitcher(field, figures, (index) => {
+    figures.forEach((f, i) => {
+      f.hidden = labels[i].hidden = i !== index
+    })
+  })
+  show(0)
+  prev.onclick = () => move(-1)
+  next.onclick = () => move(1)
+  let touchX = 0
+  field.ontouchstart = (e) => {
+    touchX = e.touches[0].clientX
+  }
+  field.ontouchend = (e) => {
+    const distance = touchX - e.changedTouches[0].clientX
+    if (Math.abs(distance) > 50) move(Math.sign(distance))
+  }
+  field.onpointermove = (e) => {
+    if (e.pointerType === 'touch') return
+    const box = field.getBoundingClientRect()
+    field.style.setProperty('--beam', 75 - ((e.clientX - box.left) / box.width) * 50 + '%')
+  }
+</script>
+<style>
+  section {
+    position: relative;
+    display: grid;
+    grid-template-columns: 45% 55%;
+    align-items: center;
+    min-height: min(100svh, 70vw);
+    padding: clamp(116px, 10.6vw, 250px) var(--pad) clamp(68px, 6.6vw, 160px);
+    overflow: clip;
+    isolation: isolate;
+    background: var(--night);
+  }
+  .intro {
+    position: relative;
+    z-index: 1;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    font-size: clamp(22px, 2vw, 45px);
+    letter-spacing: -0.045em;
+    font-weight: 500;
+  }
+  .brand img {
+    width: 1.28em;
+    view-transition-name: vision-mark;
+  }
+  .brand span {
+    view-transition-name: vision-name;
+  }
+  h1 {
+    font-size: min(6.5vw, 150px);
+    letter-spacing: -0.06em;
+    line-height: 0.97;
+    margin: 0.45em 0 0.42em;
+    font-weight: 440;
+  }
+  h1 span {
+    color: var(--gold);
+    white-space: nowrap;
+  }
+  p {
+    max-width: 23em;
+    font-size: clamp(17px, 1.43vw, 32px);
+    line-height: 1.44;
+    color: #d4d1c9;
+    letter-spacing: -0.025em;
+    margin-bottom: 2em;
+  }
+  figure {
+    position: relative;
+  }
+  .field {
+    position: relative;
+    aspect-ratio: 15/11;
+    touch-action: pan-y pinch-zoom;
+    mix-blend-mode: screen;
+  }
+  .field:before,
+  .field:after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: -33%;
+    z-index: -1;
+    background: radial-gradient(ellipse, #4a331657, transparent 65%);
+  }
+  .field:after {
+    mask-image: radial-gradient(ellipse, #0008, transparent 69%);
+    background: radial-gradient(#ffe1a670 0.7px, transparent 1px) 50% 50%/16px 16px;
+  }
+  .cloud {
+    position: absolute;
+    inset: -5%;
+    mix-blend-mode: screen;
+  }
+  .field {
+    animation: acquire 0.65s ease-out both;
+  }
+  img {
+    width: 100%;
+    height: auto;
+  }
+  .cloud img {
+    filter: brightness(0.88) sepia(0.17);
+  }
+  .cloud:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    backdrop-filter: brightness(2.4) saturate(1.6);
+    mask-image: linear-gradient(100deg, transparent 38%, black 50%, transparent 62%);
+    mask-size: 300% 100%;
+    animation: scan 5s ease-in-out infinite alternate;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .field:hover .cloud:after {
+      animation: none;
+      mask-position: var(--beam, 50%) center;
+    }
+  }
+  @keyframes scan {
+    from {
+      mask-position: 14% center;
+    }
+    to {
+      mask-position: 86% center;
+    }
+  }
+  @keyframes acquire {
+    from {
+      opacity: 0;
+      clip-path: inset(0 95% 0 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+  }
+  .corners {
+    position: absolute;
+    inset: 0 0 0 1%;
+    --line: linear-gradient(#f6c76c90, #f6c76c90);
+    background:
+      var(--line) left top,
+      var(--line) left bottom,
+      var(--line) right top,
+      var(--line) right bottom,
+      var(--line) left top,
+      var(--line) left bottom,
+      var(--line) right top,
+      var(--line) right bottom;
+    background-size:
+      22px 1px,
+      22px 1px,
+      22px 1px,
+      22px 1px,
+      1px 22px,
+      1px 22px,
+      1px 22px,
+      1px 22px;
+    background-repeat: no-repeat;
+  }
+  figcaption,
+  .readout span:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 0.64em;
+  }
+  figcaption {
+    position: relative;
+    margin: 1.6em 0 0 1%;
+    font-size: clamp(15px, 1.24vw, 27px);
+    letter-spacing: -0.025em;
+  }
+  .readout {
+    margin-right: auto;
+    color: #b4afa4;
+  }
+  b {
+    color: var(--paper);
+    font-weight: 500;
+  }
+  b:before {
+    content: '';
+    display: inline-block;
+    width: 0.47em;
+    aspect-ratio: 1;
+    border-radius: 100%;
+    background: var(--gold);
+    vertical-align: 0.12em;
+    margin-right: 0.65em;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    border: 1px solid #ffffff50;
+    border-radius: 50%;
+    width: max(44px, 2.85em);
+    aspect-ratio: 1;
+  }
+  button:hover {
+    background: var(--paper);
+    color: var(--night);
+  }
+  button:first-of-type svg {
+    transform: rotate(180deg);
+  }
+  button svg {
+    width: 1.35em;
+  }
+  @media (max-width: 1100px) {
+    p {
+      max-width: 93%;
+    }
+    .readout span:not([hidden]) {
+      display: block;
+    }
+    b {
+      display: block;
+      margin-bottom: 0.14em;
+    }
+  }
+  @media (max-width: 800px) {
+    section {
+      grid-template-columns: 100%;
+      padding-top: 105px;
+      gap: 46px;
+    }
+    h1 {
+      font-size: min(14vw, 76px);
+    }
+    p {
+      max-width: 29em;
+      margin-bottom: 1.35em;
+    }
+    figure {
+      width: 100%;
+      max-width: 540px;
+      justify-self: center;
+    }
+    figcaption {
+      margin-top: 20px;
+    }
+  }
+</style>

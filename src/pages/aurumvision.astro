@@ -1,0 +1,54 @@
+---
+import { Font } from "astro:assets";
+import "../styles/global.css";
+import "../styles/vision.css";
+import PageLoad from "../components/PageLoad.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import Scanner from "../components/aurumvision/Scanner.astro";
+import Production from "../components/aurumvision/Production.astro";
+import Recording from "../components/aurumvision/Recording.astro";
+import Plan from "../components/aurumvision/Plan.astro";
+import Openings from "../components/aurumvision/Openings.astro";
+import Workspace from "../components/aurumvision/Workspace.astro";
+---
+
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8" />
+        <PageLoad />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>АурумВижн — видеоаналитика для золотодобычи | AurumIT</title>
+        <meta
+            name="description"
+            content="Как по записям камер оценить объём подачи песков, сравнить смены и проверить события на промприборе. Интерактивные примеры и интерфейс АурумВижн."
+        />
+        <meta name="theme-color" content="#10100f" />
+        <link rel="icon" href="/favicon.svg" />
+        <Font preload cssVariable="--typography-font-family-sans-serif" />
+    </head>
+    <body id="top">
+        <Header page="aurumvision" />
+        <main>
+            <Scanner />
+            <div class="chapters">
+                <Production />
+                <Recording />
+                <Plan />
+                <Openings />
+            </div>
+            <Workspace />
+        </main>
+        <Footer />
+    </body>
+</html>
+<script>
+    const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries)
+            entry.target.classList.toggle("in-view", entry.isIntersecting);
+    });
+    document
+        .querySelectorAll(".screen")
+        .forEach((panel) => observer.observe(panel));
+</script>

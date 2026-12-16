@@ -1,0 +1,37 @@
+---
+import SegmentedControl from '../SegmentedControl.astro'
+import Chapter from './Chapter.astro'
+import { initialStage, stages } from '../../data/geo'
+const { line, well, pitch } = stages[initialStage]
+---
+
+<Chapter id="grid" step={2} name="Проектирование" title="Где бурить?">
+  <p>
+    Выберите стадию работ и измените шаг сети. ГеоПортал расставит линии вдоль русла, а скважины —
+    внутри границ лицензии.
+  </p>
+  <div slot="controls">
+    <SegmentedControl
+      name="grid"
+      label="Стадия работ"
+      selected={initialStage}
+      options={stages.map(({ label }) => label)}
+    />
+    <label class="range">
+      Между линиями <output>{line} м</output>
+      <input
+        type="range"
+        aria-label="Между линиями, метров"
+        min={line}
+        max={line * 2}
+        value={line}
+        step="10"
+      />
+    </label>
+    <label class="range">
+      Между скважинами <output>{pitch} м</output>
+      <input type="range" aria-label="Между скважинами, метров" min={well} max={well * 2} value={pitch} />
+    </label>
+    <div class="result" aria-live="polite"></div>
+  </div>
+</Chapter>

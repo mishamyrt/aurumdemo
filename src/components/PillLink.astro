@@ -1,0 +1,74 @@
+---
+import Arrow from "./Arrow.astro";
+
+interface Props {
+    href: string;
+    secondary?: boolean;
+    down?: boolean;
+}
+
+const { href, secondary, down } = Astro.props;
+---
+
+<a {href} class:list={{ secondary, down }}>
+    <slot />
+    <Arrow direction={down ? "down" : "diagonal"} />
+</a>
+
+<style>
+    a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.85em;
+        padding: 0 1em 0 1.1em;
+        min-height: 2.8em;
+        border: 1px solid #0000;
+        border-radius: 999px;
+        background: var(--gold);
+        color: var(--night);
+        font-size: clamp(16px, 1.2vw, 26px);
+        user-select: none;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: -0.015em;
+        white-space: nowrap;
+    }
+    a :global(svg) {
+        flex: none;
+        transition: transform 0.3s;
+    }
+    .secondary {
+        min-height: 2.2em;
+        gap: 0.5em;
+        padding-inline: 1em 0.8em;
+        font-size: 0.96em;
+        font-weight: 450;
+        letter-spacing: -0.02em;
+    }
+    a:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 4px;
+    }
+    @media (hover: hover) {
+        a:hover {
+            background: var(--paper);
+        }
+        a:hover :global(svg) {
+            transform: translate(0.12em, -0.12em);
+        }
+        .down:hover :global(svg) {
+            transform: translateY(0.14em);
+        }
+    }
+    @media (max-width: 720px) {
+        a {
+            font-size: 15px;
+            min-height: 3em;
+        }
+        .secondary {
+            font-size: 14px;
+            min-height: 40px;
+        }
+    }
+</style>

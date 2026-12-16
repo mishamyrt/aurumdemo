@@ -1,0 +1,27 @@
+---
+import SegmentedControl from '../SegmentedControl.astro'
+import Chapter from './Chapter.astro'
+---
+
+<Chapter id="journal" step={3} name="Буровой журнал" title="Что изменилось в поле?">
+  <p>
+    После загрузки журнала Excel на карте появляются фактические скважины. Для скважины № 5 на линии 275
+    в журнале нет координат. Пока геолог их уточняет, видна проектная точка.
+  </p>
+  <div slot="controls">
+    <SegmentedControl
+      name="journal"
+      label="Скважины на карте"
+      selected={1}
+      options={['Проект', 'По журналу', 'Нет координат']}
+    />
+    <div class="ledger">
+      <div class="table-head">
+        <span>Скважина</span>
+        <span>Глубина</span>
+        <span>Координаты</span>
+      </div>
+      <div class="records" aria-live="polite"></div>
+    </div>
+  </div>
+</Chapter>

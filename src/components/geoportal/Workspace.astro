@@ -1,0 +1,57 @@
+---
+import { products } from '../../data/products'
+import Gallery from '../Gallery.astro'
+import PillLink from '../PillLink.astro'
+const product = products.find((p) => p.id === 'geoportal')!
+---
+
+<section id="workspace">
+  <div>
+    <h2>
+      Внутри
+      <br />
+      ГеоПортала
+    </h2>
+    <p>
+      На разрезе видно, где золотоносные пески подходят ближе к поверхности, а где залегают глубже.
+      Данные по каждой скважине собраны в таблице под чертежом.
+    </p>
+    <p>
+      На следующих снимках — карта лицензий и карточка кластера. На демонстрации покажем весь путь
+      от загрузки журнала до сводки по предприятию.
+    </p>
+    <PillLink href="mailto:sales@aurumit-tech.ru?subject=Демо%20ГеоПортал">Запросить демо</PillLink>
+  </div>
+  <Gallery product={product} />
+</section>
+<style>
+  section {
+    padding: var(--space) var(--pad);
+    display: grid;
+    grid-template-columns: 33% 61%;
+    justify-content: space-between;
+    align-items: center;
+  }
+  h2 {
+    margin-bottom: 0.55em;
+  }
+  p {
+    color: #d4d1c9;
+    max-width: 29em;
+    margin: 0 0 1em;
+  }
+  p:last-of-type {
+    margin-bottom: 2em;
+  }
+  @media (max-width: 950px) {
+    section {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 42px;
+    }
+    p {
+      max-width: 38em;
+    }
+  }
+</style>

@@ -1,0 +1,25 @@
+{
+  "name": "aurumit-website",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "render:geo": "node tools/geoportal/render.mjs",
+    "render:vision": "node tools/vision/render.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/golos-text": "5.3.0",
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/three": "^0.187.0",
+    "playwright": "^1.66.0",
+    "three": "^0.187.0",
+    "typescript": "^5.9.3"
+  }
+}

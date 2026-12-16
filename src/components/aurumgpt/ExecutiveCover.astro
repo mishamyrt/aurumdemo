@@ -1,0 +1,317 @@
+---
+import type { Product } from '../../data/products'
+import Facts from '../Facts.astro'
+interface Props {
+  product: Product
+}
+const { product } = Astro.props
+const turns = [
+  {
+    question: 'Как выполнили план бурения за неделю?',
+    answer: 'Пробурили 920 м из 1 000 м. Выполнили 92% плана.',
+    highlight: 'Отставание — 80 м.',
+  },
+  {
+    question: 'На каком участке отстаём?',
+    answer: 'На Северном прошли все 600 м по плану. На Южном пробурили 320 м из 400 м.',
+    highlight: 'Все 80 м отставания приходятся на Южный.',
+  },
+  {
+    question: 'Подготовь сводку к планёрке',
+    answer: 'За неделю прошли 920 м из 1 000 м. Северный выполнил план, Южный отстал на 80 м.',
+    highlight: 'На планёрке стоит уточнить, когда Южный наверстает отставание.',
+  },
+]
+---
+
+<article id="aurumgpt" aria-labelledby="gpt-title">
+  <div class="copy">
+    <h2 id="gpt-title">
+      <img src="/images/product-logos/aurumgpt.svg" alt="" />
+      <span>{product.name}</span>
+    </h2>
+    <h3>
+      Знания предприятия —
+      <br />
+      <span>под рукой</span>
+    </h3>
+    <p>{product.description}</p>
+    <Facts items={product.facts} />
+    <a class="link" href="/aurumgpt/">Как работают агенты</a>
+  </div>
+  <div class="demo">
+    <canvas aria-hidden="true"></canvas>
+    <div class="chat" role="group" aria-label="Диалог с АурумГПТ">
+      <div class="heading">
+        <strong>Руководитель</strong>
+      </div>
+      <div class="messages" aria-live="polite" aria-atomic="true">
+        {turns.map((turn, i) => (
+          <div class="turn" hidden={i !== 0}>
+            <p class="question">{turn.question}</p>
+            <div class="assistant">
+              <img src="/images/product-logos/aurumgpt.svg" alt="" />
+              <strong>АурумГПТ</strong>
+            </div>
+            <p class="reply">
+              {turn.answer} <span>{turn.highlight}</span>
+            </p>
+          </div>
+        ))}
+      </div>
+      <button type="button" class="prompt" hidden>
+        {turns.map((_, i) => (
+          <span hidden={i !== 0}>{turns[i + 1]?.question ?? 'Начать сначала'}</span>
+        ))}
+        <svg
+          width="36"
+          height="36"
+          viewBox="0 0 36 36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M18 27V9m-8 8 8-8 8 8" />
+          <path d="M11 14a8 8 0 1 1 0 8M10 8v7h7" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</article>
+
+<script>
+  import { mountGoldParticles } from '../../scripts/gold-particles'
+  const cover = document.querySelector<HTMLElement>('#aurumgpt')!
+  const turns = cover.querySelectorAll<HTMLElement>('.turn')
+  const prompt = cover.querySelector<HTMLButtonElement>('.prompt')!
+  const labels = prompt.querySelectorAll('span')
+  let current = 0
+  prompt.hidden = false
+  prompt.onclick = () => {
+    turns[current].hidden = labels[current].hidden = true
+    current = (current + 1) % turns.length
+    turns[current].hidden = labels[current].hidden = false
+    prompt.classList.toggle('restart', current === turns.length - 1)
+  }
+  mountGoldParticles(cover.querySelector('canvas')!, cover.querySelector<HTMLElement>('.chat')!)
+</script>
+
+<style>
+  article {
+    --product-link-hover: #ff6040;
+    --space-y: clamp(90px, 9vw, 208px);
+    position: relative;
+    display: grid;
+    grid-template-columns: 47% 47%;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-y) var(--pad);
+    background: var(--night);
+    color: var(--paper);
+    overflow: clip;
+    isolation: isolate;
+  }
+  h2,
+  .assistant {
+    display: flex;
+    align-items: center;
+  }
+  h2 {
+    gap: 0.45em;
+    font-size: clamp(22px, 2vw, 45px);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+  }
+  h2 span {
+    view-transition-name: gpt-name;
+  }
+  h2 img {
+    width: 1.28em;
+    view-transition-name: gpt-mark;
+  }
+  h3 {
+    font-size: min(3.95vw, 100px);
+    letter-spacing: -0.05em;
+    margin: 0.62em 0 0.4em;
+  }
+  h3 span,
+  .link,
+  .reply span {
+    color: var(--gold);
+  }
+  .copy p {
+    color: #cfcdc6;
+    max-width: 25em;
+    margin-bottom: clamp(24px, 2.2vw, 52px);
+  }
+  .link {
+    margin-top: clamp(28px, 2.65vw, 60px);
+  }
+  .link:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .demo {
+    position: relative;
+    align-self: stretch;
+    display: grid;
+    align-items: center;
+    pointer-events: none;
+  }
+  canvas {
+    position: absolute;
+    width: calc(100% + 2 * var(--pad));
+    max-width: none;
+    height: calc(100% + 2 * var(--space-y));
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: -1;
+    view-transition-name: gpt-shape;
+  }
+  .chat {
+    pointer-events: auto;
+    background: #1a1a19;
+    border: 1px solid #ffe4ab38;
+    box-shadow: 0 0 50px #ffa72b15;
+    border-radius: 22px;
+    --gutter: clamp(20px, 2.1vw, 48px);
+    padding: 0 var(--gutter) var(--gutter);
+    font-size: clamp(16px, 1.22vw, 28px);
+    line-height: 1.45;
+    letter-spacing: -0.018em;
+  }
+  .heading {
+    padding: 1.15em 0;
+    border-bottom: 1px solid #fff2;
+  }
+  strong {
+    font-weight: 500;
+  }
+  .chat p {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  .messages {
+    display: grid;
+    padding: 1.7em 0;
+  }
+  .turn {
+    grid-area: 1/1;
+  }
+  /* Reserve the largest turn's height to keep the send button stationary. */
+  .turn[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+  .turn[hidden] * {
+    animation: none;
+  }
+  .question {
+    width: fit-content;
+    max-width: 90%;
+    margin-left: auto;
+    background: #353533;
+    padding: 0.72em 1.12em;
+    border-radius: 20px 20px 4px 20px;
+    animation: arrive 0.3s both;
+  }
+  .assistant {
+    gap: 0.6em;
+    margin: 1.75em 0 0.55em;
+    font-size: 0.94em;
+  }
+  .assistant img {
+    width: 1.52em;
+  }
+  .assistant,
+  .reply {
+    animation: arrive 0.38s 0.17s both;
+  }
+  .reply {
+    padding-left: 2em;
+    max-width: 28em;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .prompt:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+    gap: 0.7em;
+    border: 1px solid #ffffff36;
+    background: #2a2a29;
+    padding: 0.67em 0.78em 0.67em 1.1em;
+    border-radius: 18px;
+  }
+  .prompt:hover {
+    border-color: var(--gold);
+  }
+  .prompt svg {
+    background: var(--gold);
+    color: var(--night);
+    border-radius: 50%;
+    flex: none;
+    width: 2.22em;
+    height: auto;
+  }
+  .prompt:not(.restart) path + path,
+  .restart path:first-child {
+    display: none;
+  }
+  @media (max-width: 900px) {
+    article {
+      padding-block: 46px 52px;
+      grid-template-columns: 100%;
+      gap: 36px;
+    }
+    .copy {
+      display: contents;
+    }
+    h3 {
+      font-size: min(8.4vw, 74px);
+      margin: -12px 0 -16px;
+    }
+    .copy p {
+      max-width: 32em;
+      margin-bottom: 0;
+    }
+    .link {
+      order: 3;
+      justify-self: start;
+      margin: 0;
+    }
+    .demo {
+      --space-y: clamp(52px, 10vw, 86px);
+      margin-block: calc(var(--space-y) - 30px);
+      max-width: 560px;
+      width: 100%;
+      justify-self: center;
+    }
+    canvas {
+      width: min(100vw, 130%);
+    }
+    .chat {
+      font-size: clamp(14px, 3.8vw, 17px);
+      --gutter: clamp(14px, 4vw, 25px);
+      border-radius: 16px;
+    }
+    .messages {
+      padding: 1.3em 0;
+    }
+    .reply {
+      padding: 0;
+    }
+    .prompt {
+      min-height: 4.5em;
+    }
+  }
+</style>

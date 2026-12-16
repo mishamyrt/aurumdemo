@@ -1,0 +1,117 @@
+.video-error {
+  margin-top: 0.6em;
+  font-size: 0.9em;
+  text-align: center;
+}
+:root {
+  --night: #10100f;
+  --paper: #f3f1ea;
+  --muted-on-dark: #c3bfb6;
+  --gold: #f6c76c;
+  --pad: 4.65vw;
+  --space: clamp(72px, 9vw, 180px);
+  --line: color-mix(in srgb, currentColor 22%, transparent);
+  font-family: var(--typography-font-family-sans-serif), sans-serif;
+  color: var(--paper);
+  background: var(--night);
+  font-synthesis: none;
+  scroll-behavior: smooth;
+  --header-clearance: clamp(86px, 6vw, 112px);
+}
+:where(main, footer) :focus-visible,
+#about {
+  scroll-margin-top: var(--header-clearance);
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+button,
+a,
+summary {
+  --hover-fade: 0.25s ease-out;
+  --color-transition: color var(--hover-fade), background-color var(--hover-fade),
+    border-color var(--hover-fade);
+  transition: var(--color-transition);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+:is(button, a, summary):hover {
+  --hover-fade: 0s;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+a {
+  text-decoration: none;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+::selection {
+  color: var(--night);
+  background: var(--gold);
+}
+h1,
+h2,
+h3 {
+  font-weight: 440;
+  line-height: 0.99;
+  letter-spacing: -0.015em;
+}
+h2 {
+  font-size: clamp(42px, 6.7vw, 148px);
+}
+p {
+  font-size: clamp(16px, 1.3vw, 24px);
+  line-height: 1.46;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9em;
+  border-bottom: 0.5px solid;
+  padding-bottom: 0.1em;
+  font-size: clamp(15px, 1.14vw, 22px);
+  letter-spacing: -0.02em;
+}
+.link svg {
+  transition: transform 0.3s;
+}
+.link:hover svg {
+  transform: translate(3px, -3px);
+}
+@media (max-width: 720px) {
+  :root {
+    --pad: 5.2vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

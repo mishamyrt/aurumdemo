@@ -1,0 +1,65 @@
+---
+import Terrain from "./Terrain.astro";
+import PillLink from "./PillLink.astro";
+---
+
+<section aria-labelledby="headline">
+    <Terrain />
+    <div class="intro">
+        <h1 id="headline">
+            Технологии
+            <br />
+            для разведки
+            <br />
+            <span>и добычи</span>
+        </h1>
+        <p>
+            Создаём ПО для горных предприятий. Помогаем геологам оценивать
+            запасы, а начальникам смен — находить причины простоев.
+        </p>
+        <PillLink href="#products" down>
+            Наши решения
+        </PillLink>
+    </div>
+</section>
+<style>
+    section {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        align-items: center;
+        min-height: max(100svh, 48vw);
+        padding: clamp(130px, 10.5vw, 245px) var(--pad) clamp(58px, 5vw, 110px);
+    }
+    h1 {
+        font-size: clamp(64px, min(7.5vw, 12vh), 180px);
+        line-height: 0.962;
+        font-weight: 530;
+        position: relative;
+        left: -0.05em;
+    }
+    span {
+        color: var(--gold);
+    }
+    p {
+        color: #dfdcd4;
+        max-width: min(26em, 39vw);
+        margin: clamp(24px, 2.3vw, 56px) 0;
+        font-size: clamp(16px, 1.28vw, 28px);
+    }
+    @media (max-width: 720px) {
+        section {
+            padding-top: 112px;
+            padding-bottom: clamp(265px, 78vw, 420px);
+            align-items: start;
+        }
+        h1 {
+            font-size: min(13.45vw, 84px);
+        }
+        p {
+            max-width: 24em;
+            font-size: 16px;
+            margin: 21px 0;
+        }
+    }
+</style>

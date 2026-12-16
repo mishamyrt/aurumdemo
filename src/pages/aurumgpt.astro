@@ -1,0 +1,36 @@
+---
+import { Font } from "astro:assets";
+import "../styles/global.css";
+import PageLoad from "../components/PageLoad.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import AgentStory from "../components/aurumgpt/AgentStory.astro";
+import Specialists from "../components/aurumgpt/Specialists.astro";
+import Workspace from "../components/aurumgpt/Workspace.astro";
+---
+
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8" />
+        <PageLoad />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>АурумГПТ — ИИ-помощники для горных предприятий | AurumIT</title>
+        <meta
+            name="description"
+            content="Как ИИ-агенты АурумГПТ находят сведения в документах предприятия и запрашивают данные из ГеоПортала. Пять примеров из практики руководителя, геолога, снабженца, юриста и начальника смены."
+        />
+        <meta name="theme-color" content="#10100f" />
+        <link rel="icon" href="/favicon.svg" />
+        <Font preload cssVariable="--typography-font-family-sans-serif" />
+    </head>
+    <body id="top">
+        <Header page="aurumgpt" />
+        <main>
+            <AgentStory />
+            <Specialists />
+            <Workspace />
+        </main>
+        <Footer />
+    </body>
+</html>

@@ -1,0 +1,143 @@
+---
+const ring = Array.from({ length: 24 }, (_, i) => {
+  const a = i * Math.PI / 12
+  return [Math.round(Math.cos(a) * 70), Math.round(Math.sin(a) * 70)]
+})
+// Repeat one belt segment so the ore moves continuously past the sensor.
+const ore = Array.from({ length: 14 }, (_, i) => {
+  const height = 7 + Math.round(3 * Math.sin(i * 5) + 2 * Math.sin(i * 0.6))
+  return `L${i * 4} ${-height}`
+}).join('')
+---
+
+<svg viewBox="0 0 600 320" aria-hidden="true" fill="none" stroke="#b8ab93" stroke-width="1.35" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="drum" x2="0" y2="1">
+      <stop stop-color="#4e483c" />
+      <stop offset=".25" stop-color="#24221d" />
+      <stop offset=".8" stop-color="#171613" />
+      <stop offset="1" stop-color="#383228" />
+    </linearGradient>
+    <pattern id="aggregate" width="31" height="22" patternTransform="scale(.6)" patternUnits="userSpaceOnUse" stroke="none">
+      <path d="M1 3 6 1 10 5 6 8 2 7ZM14 13 17 10 21 15 18 18 15 17ZM26 6 29 5 30 9 25 10Z" fill="#db9538" />
+      <path d="M5 15 9 12 12 17 8 21 3 19ZM16 2 22 1 23 5 20 9 15 6ZM24 16 28 13 31 16 27 21 23 19Z" fill="#ffc863" />
+      <path d="M1 10H4V12H1ZM11 7H14V10H11ZM19 20H21V22H19ZM25 1H27V3H25Z" fill="#ffe7a4" />
+    </pattern>
+    <g id="ore">
+      <path d={`M0 1${ore} L56 -7V1Z`} fill="#724817" stroke="none" />
+      <path d={`M0 1${ore} L56 -7V1Z`} fill="url(#aggregate)" stroke="none" />
+      <path d={`M0 -7${ore} L56 -7`} stroke="#ffca67" />
+    </g>
+    <linearGradient id="slurry" x2="0" y2="1">
+      <stop stop-color="#f6b146" />
+      <stop offset="1" stop-color="#ac6513" stop-opacity=".1" />
+    </linearGradient>
+    <clipPath id="feed"><path d="M0-18H185V1H0Z" /></clipPath>
+    <clipPath id="charge">
+      <path d="M259 178Q293 207 345 204T428 210V243H259Z" />
+    </clipPath>
+    <g id="gauge" fill="#191813">
+      <circle r="13" />
+      <circle r="9" stroke="#ffca65" />
+      <path d="M0 0 5-4" stroke="#ffca65" stroke-width="2.5" />
+      <circle class="signal" r="13" stroke="#ffbf46" fill="none" />
+    </g>
+    <g id="stand">
+      <path d="M-19 0H19L29 90H-29Z" fill="#191814" />
+      <path d="M-11 0-17 90M11 0 17 90M-2 0V90M2 0V90" opacity=".55" />
+      <path d="M-35 90H35V100H-35Z" fill="#342e25" />
+    </g>
+  </defs>
+
+  <path d="M8 291H594M8 302H594" stroke-opacity=".4" stroke-dasharray="16 4 2 4" />
+  <path d="M30 121V280H43V122M128 95V280H141V95M43 130 128 215M128 130 43 215M43 215 110 280M128 215 61 280" opacity=".7" />
+  <path d="M19 281H153V291H19Z" fill="#201e19" />
+  <use href="#stand" x="195" y="191" />
+  <use href="#stand" x="534" y="191" />
+
+  <path d="M155 88H209V177H258V205H178V122Z" fill="#24211c" />
+  <path d="M185 102 194 122V191H255" stroke="#f7bd4f" stroke-width="7" stroke-dasharray="4 5 1 4" class="flow" />
+  <g transform="translate(6 112) rotate(-13)">
+    <path d="M6 0H180A10 10 0 0 1 180 20H6A10 10 0 0 1 6 0Z" fill="#28251f" />
+    {Array.from({ length: 10 }, (_, i) => <circle cx={8 + i * 19} cy="10" r="6" />)}
+    <g clip-path="url(#feed)">
+      <g class="belt">
+        {[-56, 0, 56, 112, 168].map(x => <use href="#ore" x={x} />)}
+      </g>
+    </g>
+  </g>
+
+  <path d="M598 75H244Q219 75 219 100V158Q219 181 197 181" stroke-width="16.5" />
+  <path d="M598 75H244Q219 75 219 100V158Q219 181 197 181" stroke="#171715" stroke-width="14" />
+  <path d="M598 75H244Q219 75 219 100V158Q219 181 197 181" class="flow" stroke="#ffce76" stroke-dasharray="10 4" stroke-width="2.5" />
+  {[270, 376, 519].map(x => <path d={`M${x} 62v26m6-26v26`} stroke-width="3" />)}
+  <path d="M44 90V39H114M475 75V39H405" stroke-opacity=".7" />
+  <use href="#gauge" x="44" y="103" />
+  <use href="#gauge" x="475" y="75" />
+  <g stroke="none" fill="#e1dace" font-size="19" font-weight="450">
+    <text x="66" y="33">Руда</text>
+    <text x="412" y="33">Вода</text>
+  </g>
+
+  <path d="M237 111H457V271H237A28 80 0 0 1 237 111Z" fill="url(#drum)" />
+  <path d="M241 109V273M249 109V273M435 109V273M443 109V273" stroke-width="3" />
+  <path d="M250 121H434M250 130H434M250 252H434M250 261H434" stroke-opacity=".6" />
+  <path d="M259 142H430V243H259Z" fill="#141411" stroke-opacity=".6" />
+  <g clip-path="url(#charge)">
+    <path d="M259 182H428V243H259Z" fill="url(#slurry)" stroke="none" />
+    <path class="load" opacity=".8" d="M225 165H430V243H225Z" fill="url(#aggregate)" stroke="none" />
+  </g>
+  <path d="M259 178Q293 207 345 204T428 210" stroke="#ffc565" stroke-width="2" />
+  <g transform="translate(457 191) scale(.5 1)" fill="#211f1a" stroke-width="2">
+    <circle r="82" />
+    <circle r="77" />
+    <circle r="61" fill="url(#drum)" />
+    <g class="wheel">
+      {ring.map(([x, y], i) => (
+        <>
+          <circle cx={x} cy={y} r="2.7" fill="#e7d2ab" stroke="none" />
+          {i % 3 === 0 && <path d={`M0 0L${x * 0.86} ${y * 0.86}`} stroke-width="4" />}
+        </>
+      ))}
+    </g>
+    <circle r="38" />
+    <circle r="30" />
+  </g>
+  <path d="M457 170H561V212H457A11 21 0 0 1 457 170Z" fill="url(#drum)" />
+  <ellipse cx="561" cy="191" rx="10" ry="21" fill="#161511" />
+  <path d="M501 168V214M506 168V214M519 165H549V217H519Z" fill="#28261f" />
+  <path d="M526 173V209M534 173V209M542 173V209" opacity=".55" />
+</svg>
+
+<style>
+  .signal {
+    animation: signal 2.8s ease-out infinite;
+  }
+  .flow {
+    animation: flow 0.55s linear infinite;
+  }
+  .wheel {
+    animation: turn 16s linear infinite;
+  }
+  .load {
+    animation: load 1.6s linear infinite;
+  }
+  .belt {
+    animation: belt 2.2s linear infinite;
+  }
+  @keyframes signal {
+    75%, 100% { transform: scale(2.2); opacity: 0; }
+  }
+  @keyframes flow {
+    to { stroke-dashoffset: -14; }
+  }
+  @keyframes turn {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes load {
+    to { transform: translateX(18.6px); }
+  }
+  @keyframes belt {
+    to { transform: translateX(56px); }
+  }
+</style>

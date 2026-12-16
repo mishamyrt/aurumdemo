@@ -1,0 +1,21 @@
+---
+interface Props {
+  direction?: 'diagonal' | 'up' | 'down'
+}
+
+const { direction = 'diagonal' } = Astro.props
+const angle = { diagonal: -135, up: 180, down: 0 }[direction]
+---
+
+<svg
+  width={direction === 'diagonal' ? '1.15em' : '1em'}
+  height={direction === 'diagonal' ? '1.15em' : '1em'}
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path d="M8 1v13M2.5 8.5 8 14l5.5-5.5" transform={`rotate(${angle} 8 8)`} />
+</svg>

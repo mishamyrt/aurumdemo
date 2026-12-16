@@ -1,0 +1,160 @@
+---
+import SegmentedControl from '../SegmentedControl.astro'
+import Counter from '../Counter.astro'
+import { equipment, estimate } from '../../data/shift'
+const shifts = [
+  { id: 'day', label: 'День', time: '07:00 – 19:00', loads: equipment.map((row) => row.count) },
+  { id: 'night', label: 'Ночь', time: '19:00 – 07:00', loads: [20, 68, 90] },
+]
+const number = new Intl.NumberFormat('ru-RU', { useGrouping: 'always' })
+---
+
+<section class="chapter" id="production">
+  <div class="text">
+    <div class="eyebrow">Сводка по производству</div>
+    <h2>Сколько песков подали за смену?</h2>
+    <p>
+      В нашем примере на промприборе № 17 за день насчитали 242 подачи, за ночь — 178. Переключите смену
+      и посмотрите, как изменился объём по каждому типу техники.
+    </p>
+    <p>
+      АурумВижн считает подачи по видео. Объём оценивает по вместимости кузовов и ковшей с учётом
+      заполнения и разрыхления песков. Отчёт можно выгрузить в Excel.
+    </p>
+  </div>
+  <div class="screen">
+    <div class="bar">
+      <h3>Промприбор № 17</h3>
+      <SegmentedControl
+        variant="panel"
+        label="Смена"
+        selected={0}
+        options={shifts.map(({ id, label }) => ({ label, controls: id }))}
+      />
+    </div>
+    <div aria-live="polite">
+      {shifts.map(({ id, time, loads }, i) => {
+        const volumes = equipment.map(({ capacity }, j) => Math.round(estimate(loads[j], capacity)))
+        const sum = (values: number[]) => number.format(values.reduce((a, b) => a + b, 0))
+        return (
+          <div id={id} hidden={i !== 0}>
+            <div class="metrics">
+              <div class="panel">
+                <span class="muted">Подачи песков</span>
+                <strong>
+                  <Counter inline value={sum(loads)} />
+                </strong>
+              </div>
+              <div class="panel">
+                <span class="muted">Объём по видео</span>
+                <strong>
+                  <Counter inline value={sum(volumes)} /> <small>м³</small>
+                </strong>
+              </div>
+            </div>
+            <div class="panel breakdown">
+              <div class="line fine">
+                <span>Техника</span>
+                <span>Подачи</span>
+                <span>Объём</span>
+              </div>
+              {equipment.map((row, j) => (
+                <div class="line">
+                  <span>{row.label}</span>
+                  <span>{loads[j]}</span>
+                  <span class="volume">
+                    <i style={`--share:${volumes[j] / 10}%`}></i>
+                    {volumes[j]} м³
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div class="bar fine">
+              <span>17 сентября · {time}</span>
+              <span class="complete">Полная запись</span>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  </div>
+</section>
+<style>
+  .line {
+    display: grid;
+    grid-template-columns: 1fr 0.65fr 1.45fr;
+    gap: 0.75em;
+    align-items: center;
+    min-height: 3.4em;
+    text-align: right;
+  }
+  .line > span:first-child {
+    text-align: left;
+  }
+  .line.fine {
+    min-height: 2.4em;
+    padding-bottom: 0.6em;
+  }
+  .line + .line {
+    border-top: 1px solid var(--stroke);
+  }
+  .volume {
+    display: grid;
+    grid-template-columns: 1fr 4.5em;
+    gap: 0.3em;
+    align-items: center;
+  }
+  i {
+    height: 0.62em;
+    background: #393939;
+    border-radius: 0.15em;
+  }
+  i:before {
+    content: '';
+    display: block;
+    background: var(--accent);
+    height: 100%;
+    width: var(--share);
+    border-radius: inherit;
+    transform-origin: left;
+  }
+  .screen.in-view i:before {
+    animation: draw 0.65s cubic-bezier(0.15, 0.65, 0.25, 1) both;
+  }
+  @keyframes draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .bar.fine {
+    margin-top: 1.3em;
+  }
+  .complete:before {
+    content: '';
+    display: inline-block;
+    width: 0.58em;
+    height: 0.58em;
+    border-radius: 50%;
+    background: #34c995;
+    margin-right: 0.5em;
+    vertical-align: 0.06em;
+  }
+  @media (max-width: 540px) {
+    .line {
+      grid-template-columns: 1fr 0.6fr 1fr;
+      gap: 0.4em;
+    }
+    .volume {
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: 0.27em;
+    }
+    i {
+      height: 4px;
+    }
+    .bar.fine {
+      font-size: 0.83em;
+    }
+  }
+</style>

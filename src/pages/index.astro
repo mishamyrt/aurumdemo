@@ -1,0 +1,41 @@
+---
+import { Font } from "astro:assets";
+import "../styles/global.css";
+import PageLoad from "../components/PageLoad.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Partners from "../components/Partners.astro";
+import Products from "../components/Products.astro";
+import Services from "../components/Services.astro";
+import Company from "../components/Company.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8" />
+        <PageLoad />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>AurumIT — технологии для разведки и добычи</title>
+        <meta
+            name="description"
+            content="Создаём ПО для горных предприятий. ГеоПортал помогает оценивать запасы, АурумВижн оценивает объём подачи песков по видео, АурумГПТ отвечает на вопросы по документам компании."
+        />
+        <meta name="theme-color" content="#10100f" />
+        <link rel="icon" type="image/png" href="/favicon.svg" />
+        <meta property="og:image" content="/images/og-cover.jpg" />
+        <Font preload cssVariable="--typography-font-family-sans-serif" />
+    </head>
+    <body id="top">
+        <Header />
+        <main>
+            <Hero />
+            <Partners />
+            <Products />
+            <Services />
+            <Company />
+        </main>
+        <Footer />
+    </body>
+</html>

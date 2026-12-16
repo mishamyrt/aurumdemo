@@ -1,0 +1,142 @@
+---
+import SegmentedControl from '../SegmentedControl.astro'
+import Counter from '../Counter.astro'
+const dates = [
+  { day: 10, values: [27400, 31400] },
+  { day: 20, values: [56400, 61200] },
+  { day: 25, values: [73200, 76500] },
+]
+const format = (n: number) => new Intl.NumberFormat('ru-RU', { useGrouping: 'always' }).format(n)
+const plan = 180000
+---
+
+<section class="chapter" id="plan">
+  <div class="text">
+    <div class="eyebrow">План производства</div>
+    <h2>Успеваем выполнить план?</h2>
+    <p>
+      Допустим, к 20 сентября подразделение «Северное» отстало от графика на 3 600 м³. Выберите
+      25 сентября и посмотрите, сколько нужно промывать в сутки, чтобы закрыть месяц в срок.
+    </p>
+    <p>
+      Для сравнения с планом АурумВижн берёт фактический объём промывки из диспетчерских отчётов.
+      Ориентир на дату рассчитывает равномерно по дням месяца.
+    </p>
+  </div>
+  <div class="screen">
+    <div class="bar">
+      <h3>План на сентябрь</h3>
+      <SegmentedControl
+        variant="panel"
+        label="Показатели на дату"
+        selected={1}
+        options={dates.map(({ day }) => ({ label: `${day} сен`, controls: `plan-${day}` }))}
+      />
+    </div>
+    <div aria-live="polite">
+      {dates.map(({ day, values }, i) => {
+        const fact = values[0] + values[1]
+        return (
+          <div id={`plan-${day}`} hidden={i !== 1}>
+            <div class="metrics">
+              <div class="panel">
+                <span class="muted">Факт промывки</span>
+                <strong>
+                  <Counter inline value={format(fact)} /> <small>м³</small>
+                </strong>
+              </div>
+              <div class="panel">
+                <span class="muted">План на месяц</span>
+                <strong>
+                  <Counter inline value={format(plan)} /> <small>м³</small>
+                </strong>
+              </div>
+            </div>
+            <div class="panel" style={`--today:${(day / 30) * 100}%`}>
+              {values.map((amount, j) => (
+                <div class="division">
+                  <div class="bar">
+                    <b>{j === 0 ? 'Северное' : 'Южное'}</b>
+                    <span>{format(amount)} из 90 000 м³</span>
+                  </div>
+                  <div class="track">
+                    <div style={`width:${amount / 900}%`}></div>
+                  </div>
+                  <div class="fine">
+                    До конца месяца нужно {format((90000 - amount) / (30 - day))} м³ в сутки
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div class="bar fine">
+              <span>Ориентир на {day} сентября</span>
+              <span>{format(day * 3000)} м³ на подразделение</span>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  </div>
+</section>
+<style>
+  b {
+    font-weight: 550;
+  }
+  .division {
+    padding: 0.35em 0;
+  }
+  .division + .division {
+    border-top: 1px solid var(--stroke);
+    margin-top: 1em;
+    padding-top: 1.35em;
+  }
+  .track {
+    position: relative;
+    background: #393939;
+    margin: 1em 0 0.8em;
+    border-radius: 0.22em;
+    height: 0.74em;
+  }
+  .track div {
+    height: 100%;
+    background: var(--accent);
+    border-radius: inherit;
+    transform-origin: left;
+  }
+  .screen.in-view .track div {
+    animation: grow 0.6s cubic-bezier(0.2, 0.65, 0.2, 1) both;
+  }
+  .track:after {
+    content: '';
+    position: absolute;
+    inset: -0.35em auto -0.35em var(--today);
+    background: white;
+    width: 2px;
+    box-shadow: 0 0 0 1px #111;
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .bar.fine {
+    margin-top: 1.3em;
+  }
+  .bar.fine span:first-child:before {
+    content: '';
+    display: inline-block;
+    height: 1em;
+    width: 2px;
+    background: #fff;
+    margin-right: 0.6em;
+    vertical-align: -0.1em;
+  }
+  @media (max-width: 420px) {
+    .metrics strong {
+      font-size: 1.48em;
+    }
+    .division .bar {
+      font-size: 0.94em;
+    }
+  }
+</style>

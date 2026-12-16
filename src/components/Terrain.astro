@@ -1,0 +1,191 @@
+---
+import Loader from './Loader.astro'
+---
+
+<div class="landscape" aria-hidden="true">
+  <div class="relief">
+    <picture>
+      <source media="(max-width: 720px)" srcset="/images/valley-mobile.webp" />
+      <img src="/images/valley.webp" alt="" fetchpriority="high" />
+    </picture>
+    <canvas></canvas>
+    <Loader />
+  </div>
+</div>
+<script>
+  import type { ValleyFrame } from '../scripts/valley'
+
+  function lightValley(canvas: HTMLCanvasElement) {
+    const relief = canvas.parentElement!
+    const poster = relief.querySelector('img')!
+    const ready = () => relief.removeAttribute('aria-busy')
+    if (!poster.complete) {
+      relief.setAttribute('aria-busy', 'true')
+      poster.onload = poster.onerror = ready
+    }
+    if (!canvas.transferControlToOffscreen || !window.Worker || !window.OffscreenCanvas) return
+    const surface = canvas.closest('section')!
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const target = { x: 0, y: 0, active: false }
+    let worker: Worker | undefined
+    let visible = false, busy = false, pulse = false
+    let frame = 0, last = 0
+
+    // Only send the latest input when the renderer is ready for another frame.
+    function tick(now: number) {
+      frame = requestAnimationFrame(tick)
+      if (!worker || busy || now - last < 30) return
+      const w = canvas.clientWidth, h = canvas.clientHeight
+      if (!w || !h) return
+      const state: ValleyFrame = {
+        w, h, target, pulse,
+        scale: Math.min(1.7, devicePixelRatio, 2200 / w, 1800 / h),
+        phone: innerWidth <= 720,
+        scroll: Math.max(0, -canvas.getBoundingClientRect().top),
+      }
+      worker.postMessage(state)
+      last = now
+      busy = true
+      pulse = false
+    }
+
+    function sync() {
+      cancelAnimationFrame(frame)
+      if (!visible || document.hidden || reduced.matches || canvas.hidden) {
+        target.active = pulse = false
+        return
+      }
+      if (!worker) {
+        worker = new Worker(new URL('../scripts/valley.ts', import.meta.url), { type: 'module' })
+        worker.onmessage = () => {
+          if (!canvas.classList.contains('ready')) {
+            canvas.classList.add('ready')
+            ready()
+          }
+          busy = false
+        }
+        worker.onerror = () => {
+          cancelAnimationFrame(frame)
+          worker?.terminate()
+          canvas.hidden = true
+        }
+        const output = canvas.transferControlToOffscreen()
+        worker.postMessage(output, [output])
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    }).observe(canvas)
+    document.addEventListener('visibilitychange', sync)
+    reduced.addEventListener('change', sync)
+    function track(e: PointerEvent) {
+      if (reduced.matches || (e.target as Element).closest('a')) {
+        target.active = false
+        return
+      }
+      const rect = canvas.getBoundingClientRect()
+      if (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      ) {
+        target.active = false
+        return
+      }
+      target.x = e.clientX - rect.left
+      target.y = e.clientY - rect.top
+      target.active = true
+    }
+    // The text column spans the scene. Ignore repeated clicks in its empty space
+    // without disabling normal selection on the words themselves.
+    surface.addEventListener('mousedown', (e) => {
+      if (e.detail < 2 || !(e.target instanceof Element) || e.target.closest('a, button')) return
+      const range = document.createRange()
+      range.selectNodeContents(e.target)
+      const onText = Array.from(range.getClientRects()).some(
+        ({ left, top, right, bottom }) =>
+          e.clientX >= left && e.clientX <= right && e.clientY >= top && e.clientY <= bottom,
+      )
+      if (!onText) e.preventDefault()
+    })
+    surface.addEventListener('pointermove', track)
+    surface.addEventListener('pointerdown', (e) => {
+      track(e)
+      if (target.active && e.button === 0) pulse = true
+    })
+    surface.addEventListener('pointerleave', () => (target.active = false))
+    surface.addEventListener('pointercancel', () => (target.active = false))
+    surface.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'touch') target.active = false
+    })
+  }
+
+  lightValley(document.querySelector<HTMLCanvasElement>('.landscape canvas')!)
+</script>
+<style>
+  .landscape {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .landscape::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 100%;
+    /* On tall screens the foothills end above the bottom of the hero. */
+    --foot: min(100%, calc(57% + 24vw));
+    background: linear-gradient(
+      transparent calc(var(--foot) - min(27%, 19vw)),
+      var(--night) var(--foot)
+    );
+  }
+  .relief img,
+  canvas:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  canvas {
+    opacity: 0;
+    transition: opacity 320ms;
+  }
+  canvas.ready {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    canvas {
+      visibility: hidden;
+    }
+  }
+  .relief {
+    position: absolute;
+    left: 38%;
+    width: 69%;
+    height: 100%;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      rgb(0 0 0 / 12%) 11%,
+      rgb(0 0 0 / 62%) 24%,
+      black 35%
+    );
+  }
+  @media (max-width: 720px) {
+    .landscape::after {
+      --foot: 100%;
+    }
+    .relief {
+      inset: auto 0 0;
+      width: 100%;
+      height: max(50%, clamp(326px, 94vw, 480px));
+      mask-image: linear-gradient(transparent, black 35%);
+    }
+  }
+</style>

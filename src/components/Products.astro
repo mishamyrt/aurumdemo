@@ -1,0 +1,34 @@
+---
+import { products } from '../data/products'
+import ExecutiveCover from './aurumgpt/ExecutiveCover.astro'
+import GeoCover from './geoportal/GeoCover.astro'
+import VisionCover from './aurumvision/VisionCover.astro'
+---
+
+<section id="products" aria-label="Решения">
+  {products.map((product) =>
+    product.id === 'geoportal' ? (
+      <GeoCover product={product} href="/geoportal/" />
+    ) : product.id === 'aurumvision' ? (
+      <VisionCover product={product} />
+    ) : (
+      <ExecutiveCover product={product} />
+    ),
+  )}
+</section>
+<style>
+  section {
+    --product-link-hover: #d83216;
+    display: flow-root;
+    background: var(--paper);
+    color: var(--night);
+  }
+  section :global(.link:is(:hover, :focus-visible)) {
+    color: var(--product-link-hover);
+  }
+  @media (max-width: 950px) {
+    section :global(article[id]) {
+      padding-top: var(--header-clearance);
+    }
+  }
+</style>

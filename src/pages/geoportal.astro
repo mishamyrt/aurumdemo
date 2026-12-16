@@ -1,0 +1,55 @@
+---
+import { Font } from "astro:assets";
+import "../styles/global.css";
+import "../styles/geoportal.css";
+import PageLoad from "../components/PageLoad.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import Intro from "../components/geoportal/Intro.astro";
+import Layers from "../components/geoportal/Layers.astro";
+import Grid from "../components/geoportal/Grid.astro";
+import Journal from "../components/geoportal/Journal.astro";
+import Cut from "../components/geoportal/Cut.astro";
+import Reserves from "../components/geoportal/Reserves.astro";
+import Management from "../components/geoportal/Management.astro";
+import Workspace from "../components/geoportal/Workspace.astro";
+---
+
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8" />
+        <PageLoad />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>ГеоПортал — цифровой двойник месторождения | AurumIT</title>
+        <meta
+            name="description"
+            content="От первой буровой линии до подсчёта запасов. Посмотрите, как геолог и руководитель работают с одним месторождением в ГеоПортале."
+        />
+        <meta name="theme-color" content="#10100f" />
+        <link rel="icon" href="/favicon.svg" />
+        <Font preload cssVariable="--typography-font-family-sans-serif" />
+    </head>
+    <body id="top">
+        <Header page="geoportal" />
+        <main>
+            <div class="geo-story" data-active="0">
+                <div class="chapters">
+                    <Intro />
+                    <Layers />
+                    <Grid />
+                    <Journal />
+                    <Cut />
+                    <Reserves />
+                    <Management />
+                </div>
+                <div class="scene"></div>
+            </div>
+            <Workspace />
+        </main>
+        <Footer />
+    </body>
+</html>
+<script>
+    import "../scripts/geoportal/story";
+</script>
