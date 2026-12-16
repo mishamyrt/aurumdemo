@@ -1,28 +1,30 @@
-import { drawCore, makeStream, wave } from './agent-stream'
+import { drawCore, samples, streamSurface, wave } from './agent-stream'
 
 const { sin, cos, PI } = Math
 
 export function mountChatStream(canvas: HTMLCanvasElement, card: HTMLElement) {
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
-
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  const stream = makeStream()
-  const samples = 108
+  const surface = streamSurface(canvas, motion, resize, sync, card)
   const positions = new Float32Array(samples + 1)
   const heights = new Float32Array(samples + 1)
   let width = 0, height = 0, marginX = 0, marginY = 0
-  let visible = false
   let frame = 0, last = 0, time = 0, transition = 1
 
   function draw() {
-    if (!ctx || !width || !height) return
-    ctx.clearRect(0, 0, width, height)
-    ctx.globalCompositeOperation = 'lighter'
+    if (!width || !height) return
+    const { gpu, ctx, stream } = surface
     const scale = Math.max(0.65, Math.min(width, height) / 720)
     const originX = marginX * 0.57
     const originY = height * (0.5 + 0.02 * sin(time))
     const pulse = sin(PI * transition)
+    const radius = marginX * (0.44 + 0.04 * sin(time * 3) + pulse * 0.16)
+    if (gpu) {
+      gpu.draw({ width, height, originX, originY, radius, scale, time, marginX, marginY, pulse })
+      return
+    }
+    if (!ctx) return
+    ctx.clearRect(0, 0, width, height)
+    ctx.globalCompositeOperation = 'lighter'
     const bend = height / (height + width * 2)
 
     for (const [index, strand] of stream.entries()) {
@@ -72,11 +74,11 @@ export function mountChatStream(canvas: HTMLCanvasElement, card: HTMLElement) {
     }
 
     ctx.globalAlpha = 1
-    drawCore(ctx, originX, originY, marginX * (0.44 + 0.04 * sin(time * 3) + pulse * 0.16))
+    drawCore(ctx, originX, originY, radius)
   }
 
   function tick(now: number) {
-    if (now - last >= 30) {
+    if (now - last >= (surface.gpu ? 16 : 30)) {
       const delta = Math.min(0.06, (now - last) / 1000)
       time += delta * (0.6 + 2 * sin(PI * transition))
       transition = Math.min(1, transition + delta / 1.1)
@@ -88,28 +90,16 @@ export function mountChatStream(canvas: HTMLCanvasElement, card: HTMLElement) {
 
   function sync() {
     cancelAnimationFrame(frame)
-    if (visible && !document.hidden && !motion.matches) frame = requestAnimationFrame(tick)
+    if (surface.visible && !document.hidden && !motion.matches) frame = requestAnimationFrame(tick)
   }
 
-  const resize = new ResizeObserver(() => {
-    const dpr = Math.min(devicePixelRatio, 2)
-    width = canvas.clientWidth
-    height = canvas.clientHeight
-    marginX = card.getBoundingClientRect().left - canvas.getBoundingClientRect().left
+  function resize() {
+    width = surface.canvas.clientWidth
+    height = surface.canvas.clientHeight
+    marginX = card.getBoundingClientRect().left - surface.canvas.getBoundingClientRect().left
     marginY = (height - card.offsetHeight) / 2
-    canvas.width = width * dpr
-    canvas.height = height * dpr
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     draw()
-  })
-  resize.observe(canvas)
-  resize.observe(card)
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    sync()
-  }).observe(canvas)
-  document.addEventListener('visibilitychange', sync)
-  motion.addEventListener('change', sync)
+  }
 
   return () => {
     if (!motion.matches) transition = 0

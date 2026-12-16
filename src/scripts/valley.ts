@@ -1,3 +1,5 @@
+import { createValleyGPU } from './valley-gpu'
+
 const { sin, exp, abs, max, min } = Math
 const peak = (v: number) => exp(-v * v)
 const smooth = (t: number) => t * t * (3 - 2 * t)
@@ -212,16 +214,28 @@ export type ValleyFrame = {
   pulse: boolean
 }
 
-self.onmessage = ({ data: canvas }: MessageEvent<OffscreenCanvas>) => {
-  const ctx = canvas.getContext('2d')!
+export type Ridge = ReturnType<typeof drawRidge>
+
+self.onmessage = ({ data }: MessageEvent<{ canvas: OffscreenCanvas; useGPU: boolean }>) => {
+  const { canvas, useGPU } = data
+  let gpu: Awaited<ReturnType<typeof createValleyGPU>>
+  const layerCount = 5
   let width = 0, last = 0, t = 0
   let previous: ValleyFrame | undefined
-  let ridges: ReturnType<typeof drawRidge>[] = []
+  let ridges: Ridge[] = []
   let backdrop: OffscreenCanvas
   const pointer = { x: 0, y: 0, power: 0 }
   const waves: { x: number; y: number; at: number }[] = []
 
   self.onmessage = ({ data }: MessageEvent<ValleyFrame>) => {
+    render(data).catch(error => {
+      console.error(error)
+      self.postMessage(useGPU ? 'fallback' : 'error')
+    })
+  }
+
+  async function render(data: ValleyFrame) {
+    if (!previous && useGPU) gpu = await createValleyGPU(canvas)
     const { w, h, scale, phone, scroll, target, pulse } = data
     if (previous?.w !== w || previous.h !== h || previous.scale !== scale || previous.phone !== phone) {
       previous = data
@@ -230,9 +244,12 @@ self.onmessage = ({ data: canvas }: MessageEvent<OffscreenCanvas>) => {
       width = w * 1.08
       canvas.width = w * scale
       canvas.height = h * scale
-      ctx.scale(scale, scale)
       backdrop = sky(w, h, scale, phone)
-      ridges = Array.from({ length: 5 }, (_, i) => drawRidge(width, h, scale, i, phone))
+      ridges = Array.from({ length: layerCount }, (_, i) => drawRidge(width, h, scale, i, phone))
+      if (gpu) {
+        gpu.resize(backdrop, ridges)
+        ridges = []
+      }
     }
     const now = performance.now()
     if (pulse) waves.push({ x: target.x, y: target.y, at: now })
@@ -250,21 +267,33 @@ self.onmessage = ({ data: canvas }: MessageEvent<OffscreenCanvas>) => {
     const idle = 1 - pointer.power
     const mx = (pointer.x - w * 0.5) * pointer.power
     const my = (pointer.y - h * 0.5) * pointer.power
-    ctx.drawImage(backdrop, 0, 0, w, h)
     while (waves.length && now - waves[0].at > 1600) waves.shift()
-    for (const [i, ridge] of ridges.entries()) {
+    const layers = Array.from({ length: layerCount }, (_, i) => {
       const drift = idle * i * 0.0045
       const x = (w - width) / 2 - mx * i * 0.012 + w * drift * sin(t * 0.72 - i * 0.24)
       const y =
         scroll * (4 - i) * 0.062 - my * i * 0.008 + h * drift * 0.6 * sin(t * 0.91 - i * 0.51)
+      const phase = t * 0.92 - i * 0.88
+      const sunX = width * (0.51 + 0.34 * sin(phase))
+      const depth = 0.33 + 0.2 * sin(phase * 1.33) + 0.09 * sin(t * 1.84 + i)
+      return { x, y, sunX, depth }
+    })
+    if (gpu) {
+      await gpu.draw(data, width, layers, pointer, waves, now, t)
+      self.postMessage('webgpu')
+      return
+    }
+
+    const ctx = canvas.getContext('2d')!
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
+    ctx.drawImage(backdrop, 0, 0, w, h)
+    for (const [i, ridge] of ridges.entries()) {
+      const { x, y, sunX, depth } = layers[i]
       ctx.drawImage(ridge.image, x, y, width, h)
       if (scroll > h * 0.87) continue
       ctx.globalCompositeOperation = 'lighter'
       const { dx, lines, top } = ridge
-      const phase = t * 0.92 - i * 0.88
-      const sunX = width * (0.51 + 0.34 * sin(phase))
       if (idle > 0.01) {
-        const depth = 0.33 + 0.2 * sin(phase * 1.33) + 0.09 * sin(t * 1.84 + i)
         ctx.save()
         ctx.translate(x, y)
         lightContours(ctx, ridge, sunX, width * 0.3, depth, idle * (i < 2 ? 0.44 : 0.83))

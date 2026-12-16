@@ -7,7 +7,7 @@ const sections = [...story.querySelectorAll<HTMLElement>('[data-step]')]
 const mobile = matchMedia('(max-width:950px)')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const s = survey()
-const render = createTerrain()
+const render = createTerrain(layout)
 const siteMap = story.querySelector<HTMLElement>('.site-map')!
 const sites = [...siteMap.querySelectorAll<HTMLElement>('.site')]
 let active = -1
@@ -31,20 +31,37 @@ function description(step: number) {
 }
 function illustration(host: Element) {
   const figure = document.createElement('figure')
-  const canvas = document.createElement('canvas')
+  function createSurface() {
+    const element = document.createElement('div')
+    element.className = 'terrain'
+    const relief = document.createElement('canvas')
+    relief.className = 'relief'
+    relief.setAttribute('aria-hidden', 'true')
+    relief.hidden = true
+    const canvas = document.createElement('canvas')
+    canvas.onpointermove = event => {
+      if (event.pointerType === 'mouse') pointer(event)
+    }
+    canvas.onclick = event => pointer(event, true)
+    element.append(relief, canvas)
+    return { element, relief, canvas }
+  }
+  let surface = createSurface()
+  let outgoing: ReturnType<typeof createSurface> | undefined
   const glow = document.createElement('canvas')
   glow.className = 'glow'
   glow.hidden = true
   glow.setAttribute('aria-hidden', 'true')
   const caption = document.createElement('figcaption')
   caption.hidden = true
-  figure.append(canvas, glow, caption)
+  figure.append(surface.element, glow, caption)
   host.append(figure)
   let hits: ReturnType<typeof render>['hits'] = []
   let step = -1
   let frame = 0
   let camera = view(0, s)
   let incoming: Animation | undefined
+  let fadeOut: Animation | undefined
   let mapFade: Animation | undefined
   function draw(index: number, fast: boolean) {
     // The map and drilling network share one surface throughout the transition.
@@ -52,47 +69,49 @@ function illustration(host: Element) {
     if (!reduced.matches && step !== index && step >= 0 && !sameMap) {
       const blend = crossfade(step, index)
       // Start a reversal at the current mix instead of flashing a fully opaque frame.
-      const opacity = blend && incoming ? Number(getComputedStyle(canvas).opacity) : 1
+      const opacity = blend && incoming ? Number(getComputedStyle(surface.element).opacity) : 1
       incoming?.cancel()
+      fadeOut?.cancel()
       mapFade?.cancel()
-      figure.querySelector('.fade')?.remove()
-      const fade = document.createElement('canvas')
+      const fade = surface.element
       fade.className = 'fade'
-      figure.append(fade)
       // Block labels are drawn into the canvas, so the outgoing map needs a clean frame.
       if (blend && step === 5) {
-        render(fade, step, s, view(step, s), { callouts: false })
-      } else {
-        fade.width = canvas.width
-        fade.height = canvas.height
-        fade.getContext('2d')!.drawImage(canvas, 0, 0)
+        render(surface, step, s, view(step, s), { callouts: false })
       }
+      const next = outgoing ?? createSurface()
+      outgoing = surface
+      surface = next
+      surface.element.className = 'terrain'
+      figure.prepend(surface.element)
       const timing = blend
         ? { duration: 600 * opacity, easing: 'ease-in-out' }
         : { duration: 380, easing: 'ease-out' }
       if (blend) {
         fade.classList.add('blend')
-        incoming = canvas.animate([{ opacity: 1 - opacity }, { opacity: 1 }], timing)
+        incoming = surface.element.animate([{ opacity: 1 - opacity }, { opacity: 1 }], timing)
         const entering = index === 6
         mapFade = siteMap.animate(
           [{ opacity: entering ? 1 - opacity : opacity }, { opacity: entering ? 1 : 0 }],
           timing,
         )
       }
-      fade.animate([{ opacity }, { opacity: 0 }], { ...timing, fill: 'forwards' }).onfinish = () => {
-        if (!fade.isConnected) return
+      fadeOut = fade.animate([{ opacity }, { opacity: 0 }], { ...timing, fill: 'forwards' })
+      fadeOut.onfinish = () => {
+        if (fade !== outgoing?.element) return
         fade.remove()
         if (blend && step === 5) draw(step, false)
       }
     }
     step = index
     figure.dataset.frame = String(step)
-    canvas.classList.toggle('moving', fast)
+    surface.element.classList.toggle('moving', fast)
     caption.hidden = step === 0
     glow.hidden = step !== 0 || fast
     const label = description(index)
     if (caption.textContent !== label) caption.textContent = label
-    const model = render(canvas, step, s, camera, {
+    const { canvas, relief } = surface
+    const model = render(surface, step, s, camera, {
       fast,
       callouts: step !== 5 || !figure.querySelector('.blend'),
     })
@@ -116,10 +135,13 @@ function illustration(host: Element) {
     if (!glow.hidden) {
       glow.width = canvas.width
       glow.height = canvas.height
-      glow.getContext('2d')!.drawImage(canvas, 0, 0)
+      const light = glow.getContext('2d')!
+      if (!relief.hidden) light.drawImage(relief, 0, 0)
+      light.drawImage(canvas, 0, 0)
     }
   }
   function pointer(e: MouseEvent, click = false) {
+    const { canvas } = surface
     const box = canvas.getBoundingClientRect()
     const u = (e.clientX - box.left) / box.width,
       v = (e.clientY - box.top) / box.height
@@ -133,10 +155,6 @@ function illustration(host: Element) {
     canvas.style.cursor = hit ? 'pointer' : ''
     if (hit && (click || ((step === 3 || step === 4) && hit.id !== s.well))) choose(step, hit.id)
   }
-  canvas.onpointermove = (e) => {
-    if (e.pointerType === 'mouse') pointer(e)
-  }
-  canvas.onclick = (e) => pointer(e, true)
   function show(index: number, animate = true) {
     cancelAnimationFrame(frame)
     const enteringGrid = step === -1 && index === 2 && mobile.matches

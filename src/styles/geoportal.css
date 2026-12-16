@@ -97,21 +97,30 @@
     radial-gradient(ellipse, #ffbc361a, transparent 70%),
     radial-gradient(#ffce6b55 1px, transparent 1.3px) center/23px 23px;
 }
-.geo-story canvas {
+.geo-story canvas:not([hidden]) {
   width: 100%;
   height: auto;
   display: block;
   aspect-ratio: 900/680;
 }
-/* Composite the filtered canvas separately while it moves in WebKit. */
-.geo-story canvas.moving {
+.geo-story .terrain {
+  position: relative;
+  isolation: isolate;
+}
+.geo-story .relief {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.geo-story .terrain.moving {
   transform: translateZ(0);
 }
-.geo-story canvas:first-child,
-.geo-story canvas.blend {
+.geo-story .terrain,
+.geo-story .fade.blend {
   filter: drop-shadow(0 2.4vw 1.25vw #44340c30);
 }
-.geo-story [data-frame='0'] canvas:first-child {
+.geo-story [data-frame='0'] .terrain {
   filter: drop-shadow(0 1.6vw 1.1vw #0008);
 }
 .geo-story [data-frame='0'] {
@@ -130,12 +139,13 @@
 .geo-story figure:hover .glow {
   animation: none;
 }
-.geo-story canvas.fade {
+.geo-story .fade {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   pointer-events: none;
 }
-.geo-story canvas.blend {
+.geo-story .fade.blend {
   mix-blend-mode: plus-lighter;
 }
 .geo-story .glow[hidden] {
@@ -301,7 +311,7 @@
 [data-frame='6'] .site-map {
   opacity: 1;
 }
-.geo-story figure:has(canvas.blend) .site :is(button, polyline, circle) {
+.geo-story figure:has(.fade.blend) .site :is(button, polyline, circle) {
   visibility: hidden;
 }
 .site-map .site {

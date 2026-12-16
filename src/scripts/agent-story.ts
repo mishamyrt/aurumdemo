@@ -1,33 +1,32 @@
 import { mountSources } from './agent-sources'
-import { drawCore, makeStream, wave } from './agent-stream'
+import { drawCore, samples, streamSurface, wave } from './agent-stream'
 
 const { sin, cos, PI } = Math
+const levels = [[0, 0, 0], [0, 0, 0], [-0.26, 0, 0.26], [-0.12, -0.02, 0.22], [-0.33, -0.14, 0.28]]
 
 export function mountStory(story: HTMLElement) {
   const canvas = story.querySelector('canvas')!
   const flow = story.querySelector<HTMLElement>('.flow')!
   const setView = mountSources(flow)
   const request = flow.querySelector<HTMLElement>('.request')!
-  const ctx = canvas.getContext('2d')
   const scenes = [...story.querySelectorAll<HTMLElement>('[data-scene]')]
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const compact = matchMedia('(max-width: 800px)')
-  const stream = makeStream()
-  const samples = 108
+  const surface = streamSurface(canvas, motion, resize, sync)
+  const { stream, ctx } = surface
   const heights = new Float32Array(samples + 1)
   let active = -1
   let width = 0, height = 0
   let inputWidth = 0, inputHeight = 0, panelHeight = 0
   let pointerX = 0.5, pointerY = 0, targetX = 0.5, targetY = 0
   let elapsed = 0, last = 0, raf = 0
-  let visible = false
   let reveal = 0
   let transfer = 1
   let previous = 0
 
   function measure() {
     const focusY = compact.matches
-      ? (canvas.getBoundingClientRect().bottom + innerHeight) / 2
+      ? (surface.canvas.getBoundingClientRect().bottom + innerHeight) / 2
       : innerHeight / 2
     let index = 0
     scenes.forEach((s, i) => {
@@ -35,7 +34,7 @@ export function mountStory(story: HTMLElement) {
     })
     if (index === active) return
     const initial = active === -1
-    previous = active
+    previous = Math.max(0, active)
     active = index
     const view = scenes[index].dataset.scene!
     story.dataset.phase = view
@@ -50,13 +49,12 @@ export function mountStory(story: HTMLElement) {
 
   // Carry a short pulse from the previous group of documents to the next.
   function drawTransfer(ctx: CanvasRenderingContext2D) {
-    const levels = [[0], [0], [-0.26, 0, 0.26], [-0.12, -0.02, 0.22], [-0.33, -0.14, 0.28]]
     const start = levels[previous]
     const end = levels[active]
     for (const [i, strand] of stream.entries()) {
       const { group, offset } = strand
-      const y1 = start[group % start.length]
-      const y2 = end[group % end.length]
+      const y1 = start[group]
+      const y2 = end[group]
       const arc = (0.25 + 0.95 * offset) * (i % 2 ? 1 : -1)
       const path = new Path2D()
       for (const grain of strand.grains) {
@@ -75,25 +73,34 @@ export function mountStory(story: HTMLElement) {
   }
 
   function draw(dt: number) {
-    if (!ctx || !width || !height) return
+    if (!width || !height) return
     const ease = 1 - Math.exp(-dt * 6)
     elapsed += dt
     pointerX += (targetX - pointerX) * ease
     pointerY += (targetY - pointerY) * ease
-    ctx.clearRect(0, 0, width, height)
     reveal = Math.min(1, Math.max(0, reveal + (active > 0 ? 1 : -1) * dt / 0.75))
-    if (reveal === 1) {
-      transfer = Math.min(1, transfer + dt / 0.88)
-      if (transfer < 1) drawTransfer(ctx)
-      return
-    }
-    const gather = reveal ** 2 * (3 - 2 * reveal)
+    if (reveal === 1) transfer = Math.min(1, transfer + dt / 0.88)
     const size = Math.min(width, height)
     const scale = Math.max(0.65, size / 720)
     const burst = sin(PI * reveal) * size * 0.34
     const time = elapsed * 0.6
     const originX = width * (compact.matches ? 0.1 : 0.145)
     const originY = height * (0.51 + 0.024 * sin(time) + pointerY * 0.05)
+    const radius = size * (0.09 + 0.01 * sin(time * 3))
+    if (surface.gpu) {
+      surface.gpu.draw({
+        width, height, originX, originY, radius, scale, time: elapsed, inputWidth, inputHeight,
+        pointerX, pointerY, reveal, transfer, panelHeight, start: levels[previous], end: levels[active],
+      })
+      return
+    }
+    if (!ctx) return
+    ctx.clearRect(0, 0, width, height)
+    if (reveal === 1) {
+      if (transfer < 1) drawTransfer(ctx)
+      return
+    }
+    const gather = reveal ** 2 * (3 - 2 * reveal)
     const length = width - originX + 8
     const amplitude = Math.min(height, width * 1.04)
     const fade = 1 - gather
@@ -146,7 +153,6 @@ export function mountStory(story: HTMLElement) {
       ctx.fill(dust)
     }
 
-    const radius = size * (0.09 + 0.01 * sin(time * 3))
     ctx.globalAlpha = fade
     drawCore(ctx, originX, originY, radius)
   }
@@ -165,27 +171,22 @@ export function mountStory(story: HTMLElement) {
       reveal = active > 0 ? 1 : 0
       pointerY = elapsed = 0
       draw(0)
-    } else if (visible && !document.hidden && (active === 0 || reveal < 1 || transfer < 1)) {
+    } else if (surface.visible && !document.hidden && (active === 0 || reveal < 1 || transfer < 1)) {
       raf = requestAnimationFrame(tick)
     }
   }
-  new ResizeObserver(() => {
+  function resize() {
     measure()
-    if (!ctx) return
     inputWidth = request.offsetWidth
     inputHeight = request.offsetHeight
     panelHeight = flow.offsetHeight
-    const dpr = Math.min(devicePixelRatio, 2)
-    width = canvas.clientWidth
-    height = canvas.clientHeight
-    canvas.width = width * dpr
-    canvas.height = height * dpr
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    width = surface.canvas.clientWidth
+    height = surface.canvas.clientHeight
     draw(0)
-  }).observe(canvas)
+  }
   story.addEventListener('pointermove', (event) => {
     if (active !== 0 || event.pointerType === 'touch') return
-    const box = canvas.getBoundingClientRect()
+    const box = surface.canvas.getBoundingClientRect()
     targetX = (event.clientX - box.left) / box.width
     targetY = targetX > 0 ? (event.clientY - box.top) / box.height - 0.5 : 0
   })
@@ -193,10 +194,4 @@ export function mountStory(story: HTMLElement) {
     targetY = 0
   })
   window.addEventListener('scroll', measure, { passive: true })
-  document.addEventListener('visibilitychange', sync)
-  motion.addEventListener('change', sync)
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    sync()
-  }).observe(canvas)
 }

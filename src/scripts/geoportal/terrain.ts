@@ -1,4 +1,5 @@
 import { lines, wells, companies, deposits, initialStage, stages } from '../../data/geo'
+import type { createTerrainGPU } from './terrain-gpu'
 
 const { sin, cos, min, max, round, floor, abs, exp } = Math
 export const width = 900,
@@ -161,26 +162,28 @@ function heights() {
   function prepare(deadline = Infinity) {
     while (next <= rows) {
       colorRow(next++)
-      if (next % 12 === 0 && performance.now() >= deadline) {
-        requestAnimationFrame(batch)
-        return
-      }
+      if (next % 12 === 0 && performance.now() >= deadline) return
     }
   }
-  function batch() {
-    prepare(performance.now() + 4)
-  }
-  requestAnimationFrame(batch)
+  const ready = new Promise<void>(resolve => {
+    function batch() {
+      prepare(performance.now() + 4)
+      if (next <= rows) requestAnimationFrame(batch)
+      else resolve()
+    }
+    requestAnimationFrame(batch)
+  })
   const at = (u: number, v: number) => elevation[round(clamp(v) * rows) * pitch + round(clamp(u) * cols)]
   return {
-    at, prepare, elevation, cols, rows, pitch,
+    at, prepare, ready, elevation, cols, rows, pitch,
     dark: new Uint32Array(dark.buffer),
     relief: new Uint32Array(relief.buffer),
     photo: new Uint32Array(photo.buffer),
     geology: new Uint32Array(geology.buffer),
   }
 }
-type View = ReturnType<typeof view>
+export type HeightField = ReturnType<typeof heights>
+export type View = ReturnType<typeof view>
 export function view(step: number, s: Survey) {
   const base = {
     angle: 0.84,
@@ -218,8 +221,18 @@ export function interpolate(a: View, b: View, t: number) {
   return current
 }
 
-export function createTerrain() {
+export function createTerrain(onLoss: () => void) {
   const field = heights()
+  let gpu: Awaited<ReturnType<typeof createTerrainGPU>>
+  if (navigator.gpu) {
+    field.ready.then(async () => {
+      const { createTerrainGPU } = await import('./terrain-gpu')
+      gpu = await createTerrainGPU(field, () => {
+        gpu = undefined
+        onLoss()
+      })
+    }).catch(error => console.warn('GeoPortal WebGPU:', error))
+  }
   const font = getComputedStyle(document.body).fontFamily
   let ctx: CanvasRenderingContext2D
   const project = (u: number, v: number, h = field.at(u, v)): Point => [
@@ -605,7 +618,7 @@ export function createTerrain() {
   // Keep the shaded raster between pointer events. Only the overlays change.
   let previous = ''
   return function render(
-    target: HTMLCanvasElement,
+    { canvas: target, relief }: { canvas: HTMLCanvasElement; relief: HTMLCanvasElement },
     step: number,
     s: Survey,
     position: View,
@@ -613,7 +626,8 @@ export function createTerrain() {
   ) {
     camera = position
     labelScale = target.clientWidth < 500 ? 1.26 : 1
-    const scale = fast ? 1 : min(2, max(1, Math.ceil(((target.clientWidth * devicePixelRatio) / width) * 2) / 2))
+    const density = target.clientWidth * devicePixelRatio / width
+    const scale = fast && !gpu ? 1 : min(2, max(1, Math.ceil(density * 2) / 2))
     if (target.width !== width * scale || target.height !== height * scale) {
       target.width = width * scale
       target.height = height * scale
@@ -621,7 +635,16 @@ export function createTerrain() {
     ctx = target.getContext('2d')!
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
     ctx.clearRect(0, 0, width, height)
-    if (step !== 5) {
+    let projected = false
+    if (gpu && step !== 5) {
+      if (relief.width !== target.width || relief.height !== target.height) {
+        relief.width = target.width
+        relief.height = target.height
+      }
+      projected = gpu(relief, step, camera, JSON.stringify([step, scale, camera]), project)
+    }
+    relief.hidden = !projected
+    if (step !== 5 && !projected) {
       const resolution = fast ? 0.75 : scale
       const key = JSON.stringify([step, resolution, camera])
       if (previous !== key) {

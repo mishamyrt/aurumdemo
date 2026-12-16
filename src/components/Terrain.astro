@@ -29,12 +29,13 @@ import Loader from './Loader.astro'
     const target = { x: 0, y: 0, active: false }
     let worker: Worker | undefined
     let visible = false, busy = false, pulse = false
-    let frame = 0, last = 0
+    let frame = 0, last = 0, interval = 30
+    let useGPU = true
 
     // Only send the latest input when the renderer is ready for another frame.
     function tick(now: number) {
       frame = requestAnimationFrame(tick)
-      if (!worker || busy || now - last < 30) return
+      if (!worker || busy || now - last < interval) return
       const w = canvas.clientWidth, h = canvas.clientHeight
       if (!w || !h) return
       const state: ValleyFrame = {
@@ -57,27 +58,45 @@ import Loader from './Loader.astro'
       }
       if (!worker) {
         worker = new Worker(new URL('../scripts/valley.ts', import.meta.url), { type: 'module' })
-        worker.onmessage = () => {
+        function stop() {
+          cancelAnimationFrame(frame)
+          worker?.terminate()
+          canvas.hidden = true
+        }
+        worker.onmessage = ({ data }) => {
+          if (data === 'error') return stop()
+          if (data === 'fallback') {
+            worker?.terminate()
+            worker = undefined
+            useGPU = busy = false
+            interval = 30
+            const replacement = canvas.cloneNode() as HTMLCanvasElement
+            replacement.classList.remove('ready')
+            observer.unobserve(canvas)
+            canvas.replaceWith(replacement)
+            canvas = replacement
+            observer.observe(canvas)
+            sync()
+            return
+          }
+          interval = data === 'webgpu' ? 16 : 30
           if (!canvas.classList.contains('ready')) {
             canvas.classList.add('ready')
             ready()
           }
           busy = false
         }
-        worker.onerror = () => {
-          cancelAnimationFrame(frame)
-          worker?.terminate()
-          canvas.hidden = true
-        }
+        worker.onerror = stop
         const output = canvas.transferControlToOffscreen()
-        worker.postMessage(output, [output])
+        worker.postMessage({ canvas: output, useGPU }, [output])
       }
       frame = requestAnimationFrame(tick)
     }
-    new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       sync()
-    }).observe(canvas)
+    })
+    observer.observe(canvas)
     document.addEventListener('visibilitychange', sync)
     reduced.addEventListener('change', sync)
     function track(e: PointerEvent) {

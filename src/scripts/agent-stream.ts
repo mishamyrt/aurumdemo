@@ -1,4 +1,7 @@
+import type { StreamGPU } from './agent-gpu'
+
 const { sin, cos } = Math
+export const samples = 108
 
 export function wave(group: number, u: number, v: number, phase: number, time: number) {
   if (group === 0) return 0.245 * sin(7.5 * u - 0.1 + phase) + v * 0.23 * cos(5 * u + time)
@@ -40,4 +43,70 @@ export function drawCore(
   glow.addColorStop(1, '#ed872000')
   ctx.fillStyle = glow
   ctx.fillRect(originX - radius, originY - radius, radius * 2, radius * 2)
+}
+
+export function streamSurface(
+  canvas: HTMLCanvasElement,
+  motion: MediaQueryList,
+  onResize: () => void,
+  sync: () => void,
+  card?: HTMLElement,
+) {
+  const surface = {
+    canvas,
+    stream: makeStream(),
+    ctx: canvas.getContext('2d'),
+    gpu: undefined as StreamGPU | undefined,
+    visible: false,
+  }
+  let attempted = false
+
+  function resize() {
+    const target = surface.canvas
+    const dpr = Math.min(devicePixelRatio, 2)
+    target.width = target.clientWidth * dpr
+    target.height = target.clientHeight * dpr
+    if (!surface.gpu) surface.ctx?.setTransform(dpr, 0, 0, dpr, 0, 0)
+    onResize()
+  }
+
+  function swap(target: HTMLCanvasElement, gpu?: StreamGPU) {
+    const previous = surface.canvas
+    sizes.unobserve(previous)
+    visibility.unobserve(previous)
+    previous.replaceWith(target)
+    previous.width = 0
+    surface.canvas = target
+    surface.gpu = gpu
+    sizes.observe(target)
+    visibility.observe(target)
+    resize()
+  }
+
+  async function enableGPU() {
+    if (attempted || !surface.visible || motion.matches || !navigator.gpu) return
+    attempted = true
+    const target = canvas.cloneNode() as HTMLCanvasElement
+    const { createStreamGPU } = await import('./agent-gpu')
+    const gpu = await createStreamGPU(target, surface.stream, () => {
+      if (surface.gpu) swap(canvas)
+    })
+    if (gpu) swap(target, gpu)
+  }
+
+  function update() {
+    sync()
+    enableGPU().catch(error => console.warn('AurumGPT WebGPU:', error))
+  }
+  const sizes = new ResizeObserver(resize)
+  const visibility = new IntersectionObserver(([entry]) => {
+    surface.visible = entry.isIntersecting
+    update()
+  })
+  sizes.observe(canvas)
+  if (card) sizes.observe(card)
+  visibility.observe(canvas)
+  document.addEventListener('visibilitychange', sync)
+  motion.addEventListener('change', update)
+  return surface
 }
