@@ -47,7 +47,7 @@ import Arrow from "./Arrow.astro";
                     Виды ИТ-деятельности — разработка и сопровождение ПО (1.01),
                     создание баз данных и информационных ресурсов (3.01).
                 </p>
-                <p>Свидетельства о регистрации</p>
+                <h3>Свидетельства о регистрации</h3>
                 <a href={`${import.meta.env.BASE_URL}/docs/GeoApp_patent.pdf`}>
                     Геоаналитическое приложение
                 </a>
@@ -150,12 +150,18 @@ import Arrow from "./Arrow.astro";
         line-height: 1.45;
         letter-spacing: -0.02em;
     }
-    .info p {
+    .info p,
+    .info h3 {
         font: inherit;
         margin: 0.9em 0;
     }
+    .info h3 {
+        font-weight: 550;
+        letter-spacing: inherit;
+    }
     .info a {
         display: block;
+        text-decoration: underline;
     }
     .info a + a,
     details + details,
@@ -165,17 +171,6 @@ import Arrow from "./Arrow.astro";
     a:hover,
     summary:hover {
         color: #714017;
-    }
-    .info a,
-    summary {
-        text-decoration: underline;
-        transition:
-            var(--color-transition),
-            text-decoration-color var(--hover-fade);
-    }
-    .info a:hover,
-    summary:hover {
-        text-decoration-color: currentColor;
     }
     @media (max-width: 850px) {
         .info {
