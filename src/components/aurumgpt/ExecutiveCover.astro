@@ -81,11 +81,12 @@ const turns = [
 </article>
 
 <script>
-  import { mountGoldParticles } from '../../scripts/gold-particles'
+  import { mountChatStream } from '../../scripts/chat-stream'
   const cover = document.querySelector<HTMLElement>('#aurumgpt')!
   const turns = cover.querySelectorAll<HTMLElement>('.turn')
   const prompt = cover.querySelector<HTMLButtonElement>('.prompt')!
   const labels = prompt.querySelectorAll('span')
+  const reshape = mountChatStream(cover.querySelector('canvas')!, cover.querySelector<HTMLElement>('.chat')!)
   let current = 0
   prompt.hidden = false
   prompt.onclick = () => {
@@ -93,8 +94,8 @@ const turns = [
     current = (current + 1) % turns.length
     turns[current].hidden = labels[current].hidden = false
     prompt.classList.toggle('restart', current === turns.length - 1)
+    reshape?.()
   }
-  mountGoldParticles(cover.querySelector('canvas')!, cover.querySelector<HTMLElement>('.chat')!)
 </script>
 
 <style>
@@ -162,12 +163,12 @@ const turns = [
   }
   canvas {
     position: absolute;
-    width: calc(100% + 2 * var(--pad));
+    width: calc(100% + 3 * var(--pad));
     max-width: none;
     height: calc(100% + 2 * var(--space-y));
-    left: 50%;
+    right: calc(-1 * var(--pad));
     top: 50%;
-    transform: translate(-50%, -50%);
+    transform: translateY(-50%);
     z-index: -1;
     view-transition-name: gpt-shape;
   }
@@ -297,7 +298,9 @@ const turns = [
       justify-self: center;
     }
     canvas {
-      width: min(100vw, 130%);
+      width: 100vw;
+      right: 50%;
+      transform: translate(50%, -50%);
     }
     .chat {
       font-size: clamp(14px, 3.8vw, 17px);
