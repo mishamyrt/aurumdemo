@@ -1,0 +1,219 @@
+---
+const events = [
+  { time: '10:12', title: 'Колоду открыли', shot: 'open', alt: 'Рабочий у открытой колоды' },
+  {
+    time: '10:26',
+    title: 'Людей в кадре нет',
+    shot: 'empty',
+    alt: 'Колода открыта, рядом никого не видно',
+    duration: '4 мин',
+  },
+  { time: '10:30', title: 'Колоду закрыли', shot: 'closed', alt: 'Рабочий у закрытой колоды' },
+].map(event => ({
+  ...event,
+  src: `${import.meta.env.BASE_URL}/images/aurumvision/deck-${event.shot}.webp`,
+}))
+---
+
+<div class="review">
+  <div class="events" role="group" aria-label="События на промприборе">
+    {events.map(({ time, title, src, shot, duration }, index) => (
+      <button
+        type="button"
+        data-shot={shot}
+        aria-pressed={shot === 'empty'}
+        aria-controls="deck-frames"
+        style={`--index:${index}`}
+      >
+        <img src={src} width="1100" height="960" loading="lazy" alt="" />
+        <span>
+          <time>{time}</time>
+          {duration && <span class="duration">{duration}</span>}
+          <span class="label">{title}</span>
+        </span>
+      </button>
+    ))}
+  </div>
+  <div class="frames" id="deck-frames" aria-live="polite">
+    {events.map(({ time, src, shot, alt }) => (
+      <figure aria-hidden={shot !== 'empty'}>
+        <img src={src} width="1100" height="960" loading="lazy" alt={alt} />
+        <figcaption>Камера 01 · {time}</figcaption>
+      </figure>
+    ))}
+  </div>
+</div>
+
+<style>
+  .review {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 43% 1fr;
+    gap: 1.15em;
+    margin-top: 1.35em;
+  }
+  .events {
+    position: relative;
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+  }
+  .events::before {
+    content: '';
+    position: absolute;
+    inset: calc(100% / 6) auto calc(100% / 6) 0.48em;
+    width: 1px;
+    background: var(--accent);
+    transform-origin: top;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    position: relative;
+    gap: 0.85em;
+    padding: 0.8em 0 0.8em 1.9em;
+    border-radius: 0.55em;
+    text-align: left;
+    letter-spacing: inherit;
+    color: var(--secondary);
+  }
+  button::before {
+    content: '';
+    position: absolute;
+    left: 0.48em;
+    transform: translateX(-50%);
+    width: 0.56em;
+    height: 0.56em;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 0.24em #0b0b0b;
+    transition: box-shadow 0.32s;
+  }
+  button[aria-pressed="true"]::before {
+    box-shadow: 0 0 0 0.24em #0b0b0b, 0 0 0 0.32em var(--accent);
+  }
+  button img {
+    width: 4.1em;
+    height: auto;
+    border-radius: 0.4em;
+    opacity: 0.65;
+    transition: opacity 0.25s;
+  }
+  button:is(:hover, [aria-pressed="true"]) img {
+    opacity: 1;
+  }
+  button:is(:hover, [aria-pressed="true"]) {
+    color: white;
+  }
+  time {
+    font-size: 1.18em;
+    font-weight: 550;
+  }
+  [aria-pressed="true"] time,
+  .duration {
+    color: var(--accent);
+  }
+  .duration {
+    display: inline-block;
+    margin-left: 0.75em;
+    padding: 0.22em 0.48em;
+    font-size: 0.87em;
+    background: #ffbf241a;
+    border-radius: 0.38em;
+    vertical-align: 0.08em;
+  }
+  .label {
+    display: block;
+    margin-top: 0.32em;
+  }
+  .frames {
+    position: relative;
+    border-radius: 0.72em;
+    overflow: hidden;
+    background: #262522;
+  }
+  figure {
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.36s;
+  }
+  figure[aria-hidden="true"] {
+    opacity: 0;
+  }
+  figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  figcaption {
+    position: absolute;
+    top: 0.95em;
+    left: 0.95em;
+    font-size: 0.84em;
+    padding: 0.4em 0.68em;
+    border-radius: 0.4em;
+    background: #000c;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(#chronology:not([inert])) .events::before {
+      animation: draw 0.55s 0.15s ease-in-out backwards;
+    }
+    :global(#chronology:not([inert])) button {
+      animation: reveal 0.4s calc(var(--index) * 0.2s) backwards;
+    }
+    @keyframes draw {
+      from { transform: scale(0); }
+    }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(0.55em); }
+    }
+  }
+  @media (max-width: 1150px) and (min-width: 951px), (max-width: 640px) {
+    button {
+      gap: 0.6em;
+      padding-left: 1.52em;
+    }
+    button img {
+      width: 3.2em;
+    }
+  }
+  @media (max-width: 480px) {
+    .review {
+      grid-template-columns: 100%;
+      grid-template-rows: 1fr auto;
+      margin-top: 0.8em;
+      gap: 0.85em;
+    }
+    .frames {
+      grid-row: 1;
+    }
+    figure img {
+      object-position: center 78%;
+    }
+    .events {
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto;
+    }
+    .events::before {
+      inset: 0.5em calc(100% / 6) auto;
+      height: 1px;
+      width: auto;
+      transform-origin: left;
+    }
+    button {
+      align-items: start;
+      justify-content: center;
+      text-align: center;
+      padding: 1.65em 0.1em 0.3em;
+    }
+    button::before {
+      left: 50%;
+      top: 0.24em;
+    }
+    button img, .duration {
+      display: none;
+    }
+    .label {
+      text-wrap: balance;
+    }
+  }
+</style>

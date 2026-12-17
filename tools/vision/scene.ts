@@ -547,7 +547,7 @@ function yard(scene: T.Scene, rand: () => number) {
   })
 }
 
-export function createPlant(canvas: HTMLCanvasElement, type: string) {
+function createYard(canvas: HTMLCanvasElement) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
   const scene = new T.Scene()
   const camera = new T.OrthographicCamera(-8.1, 8.1, 5.25, -5.25, 0.1, 70)
@@ -573,6 +573,80 @@ export function createPlant(canvas: HTMLCanvasElement, type: string) {
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   yard(scene, rand)
   const rotor = washPlant(scene)
+  return { scene, renderer, camera, rotor, rand }
+}
+
+export function createDeck(canvas: HTMLCanvasElement) {
+  const { scene, renderer, camera } = createYard(canvas)
+  scene.background = new T.Color(0xd3cabb)
+  camera.position.set(13, 12.5, 6)
+  camera.lookAt(2.84, 0.96, 1.83)
+  Object.assign(camera, { left: -2.51, right: 2.51, top: 2.19, bottom: -2.19 })
+  camera.updateProjectionMatrix()
+
+  assembly(scene, ({ box }) => {
+    box([3.2, -0.035, 4.7], [6.8, 0.08, 1.6], 0xc1b194)
+  })
+  const deck = group(scene, 2.6, 0.81, 0)
+  deck.rotation.x = 0.158
+  assembly(deck, ({ box }) => {
+    box([0, -0.024, 1.7], [1.52, 0.038, 3.4], 0x38494a)
+    for (let index = 0; index < 38; index++)
+      box([0, 0.005, index * 0.09], [1.51, 0.022, 0.014], 0x697975)
+    for (const side of [-1, 1])
+      box([side * 0.82, 0.185, 1.8], [0.105, 0.055, 3.19], yellow)
+  })
+  const cover = group(deck, -0.82, 0.225, 0.26)
+  assembly(cover, ({ box, span }) => {
+    for (const center of [0.52, 1.56, 2.6]) {
+      box([0.82, 0, center], [1.64, 0.055, 1.025], 0x596262)
+      for (const offset of [-0.46, 0.46]) {
+        box([0.82, 0, center + offset], [1.64, 0.098, 0.068], steel)
+        span([0, 0, center + offset - 0.055], [0, 0, center + offset + 0.055], dark, 0.068)
+      }
+      for (const side of [-1, 1]) {
+        box([1.51, 0.085, center + side * 0.12], [0.032, 0.14, 0.033], iron)
+        box([0.82 + side * 0.77, 0, center], [0.075, 0.09, 1.025], yellow)
+      }
+      box([1.51, 0.15, center], [0.032, 0.032, 0.27], iron)
+    }
+  })
+
+  const worker = group(scene)
+  const navy = 0x253444
+  const vest = 0xee611d
+  assembly(worker, ({ box, span, add }) => {
+    for (const side of [-1, 1]) {
+      const hip = side * 0.105
+      const foot = side * 0.158
+      box([foot, 0.087, 0.044], [0.166, 0.158, 0.31], dark)
+      span([foot, 0.15, 0], [hip, 0.91, 0], navy, 0.104)
+      span([foot, 0.25, 0], [foot, 0.312, 0], pale, 0.11)
+      span([side * 0.21, 1.36, 0.02], [side * 0.3, 1.08, 0.11], navy, 0.094)
+      span([side * 0.3, 1.08, 0.11], [side * 0.19, 1.02, 0.39], navy, 0.077)
+      add(new T.DodecahedronGeometry(0.082), dark, [side * 0.19, 1.02, 0.415])
+      box([side * 0.135, 1.31, 0], [0.058, 0.29, 0.311], pale)
+    }
+    box([0, 1.13, 0], [0.45, 0.62, 0.3], vest)
+    for (const level of [0.94, 1.09]) box([0, level, 0], [0.46, 0.065, 0.312], pale)
+    span([0, 1.41, 0.04], [0, 1.68, 0.04], 0xab7250, 0.117)
+    span([0, 1.45, 0], [0, 1.6, 0], navy, 0.135)
+    add(new T.SphereGeometry(0.161, 16, 8), yellow, [0, 1.65, 0.06])
+    span([0, 1.63, 0.093], [0, 1.66, 0.093], light, 0.178)
+    box([0, 1.794, 0.06], [0.052, 0.045, 0.19], light)
+  })
+  return (event: string) => {
+    const closed = event === 'closed'
+    cover.rotation.z = closed ? 0 : 1.8
+    worker.visible = event !== 'empty'
+    worker.position.set(3.94, 0.04, closed ? 2.26 : 1.78)
+    worker.rotation.y = closed ? -2.1 : -1.42
+    renderer.render(scene, camera)
+  }
+}
+
+export function createPlant(canvas: HTMLCanvasElement, type: string) {
+  const { scene, renderer, camera, rotor, rand } = createYard(canvas)
   const dump = type === 'truck'
   const rig = dump ? truck(scene, rand) : machine(scene, rand, type === 'excavator')
   const lip = new T.Vector3()

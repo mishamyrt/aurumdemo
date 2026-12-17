@@ -1,5 +1,6 @@
 ---
 import SegmentedControl from '../SegmentedControl.astro'
+import Chronology from './Chronology.astro'
 const devices = [
   {
     id: 17,
@@ -49,59 +50,173 @@ const duration = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} ч ${m % 60}�
     </a>
   </div>
   <div class="screen">
-    <div class="bar">
-      <h3>Открытие колоды</h3>
-      <SegmentedControl
-        variant="panel"
-        label="Промприбор"
-        selected={0}
-        options={devices.map(({ id }) => ({ label: `№ ${id}`, controls: `device-${id}` }))}
-      />
-    </div>
-    <div aria-live="polite">
-      {devices.map(({ id, days }, i) => {
-        const total = (index: number) => duration(days.reduce((sum, d) => sum + d[index], 0))
-        return (
-          <div id={`device-${id}`} hidden={i !== 0}>
-            <div class="metrics">
-              <div class="panel">
-                <span class="muted">Колода открыта</span>
-                <strong>{total(0)}</strong>
+    <div class="summary">
+      <div class="bar">
+        <h3>Открытие колоды</h3>
+        <SegmentedControl
+          variant="panel"
+          label="Промприбор"
+          selected={0}
+          options={devices.map(({ id }) => ({ label: `№ ${id}`, controls: `device-${id}` }))}
+        />
+      </div>
+      <div aria-live="polite">
+        {devices.map(({ id, days }, i) => {
+          const total = (index: number) => duration(days.reduce((sum, d) => sum + d[index], 0))
+          return (
+            <div id={`device-${id}`} hidden={i !== 0}>
+              <div class="metrics">
+                <div class="panel">
+                  <span class="muted">Колода открыта</span>
+                  <strong>{total(0)}</strong>
+                </div>
+                <div class="panel">
+                  <span class="muted">Без людей в кадре</span>
+                  <strong>{total(1)}</strong>
+                </div>
               </div>
               <div class="panel">
-                <span class="muted">Без людей в кадре</span>
-                <strong>{total(1)}</strong>
-              </div>
-            </div>
-            <div class="panel">
-              <table aria-label={`Открытия колоды на приборе № ${id}`}>
-                <thead class="fine">
-                  <tr>
-                    <th>Дата видео</th>
-                    <th>Открыта</th>
-                    <th>Без людей</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {days.map(([open, alone], j) => (
+                <table aria-label={`Открытия колоды на приборе № ${id}`}>
+                  <thead class="fine">
                     <tr>
-                      <td>{16 + j} сентября</td>
-                      <td>{duration(open)}</td>
-                      <td>
-                        <span class:list={{ marked: alone > 0 }}>{duration(alone)}</span>
-                      </td>
+                      <th>Дата видео</th>
+                      <th>Открыта</th>
+                      <th>Без людей</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {days.map(([open, alone], j) => (
+                      <tr>
+                        <td>{16 + j} сентября</td>
+                        <td>{duration(open)}</td>
+                        <td>
+                          {alone > 0 ? (
+                            <button
+                              type="button"
+                              class="marked"
+                              aria-controls="chronology"
+                              aria-label={`${duration(alone)} без людей в кадре. Показать хронологию за ${16 + j} сентября`}
+                            >
+                              {duration(alone)}
+                              <svg viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M6 3l5 5-5 5" />
+                              </svg>
+                            </button>
+                          ) : duration(alone)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
-        )
-      })}
+          )
+        })}
+      </div>
+    </div>
+    <div id="chronology" inert>
+      <div class="bar">
+        <button type="button" class="back" aria-label="Вернуться к сводке">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M7 2 1 8l6 6M1 8h14" />
+          </svg>
+          Сводка
+        </button>
+        <h3>17 сентября · № 17</h3>
+      </div>
+      <Chronology />
     </div>
   </div>
 </section>
+<script>
+  const screen = document.querySelector<HTMLElement>('#openings .screen')!
+  const summary = screen.querySelector<HTMLElement>('.summary')!
+  const chronology = screen.querySelector<HTMLElement>('#chronology')!
+  const interval = screen.querySelector<HTMLButtonElement>('.marked')!
+  const back = screen.querySelector<HTMLButtonElement>('.back')!
+  const events = chronology.querySelectorAll<HTMLButtonElement>('[data-shot]')
+  const frames = chronology.querySelectorAll('figure')
+
+  function selectEvent(shot: string) {
+    events.forEach((button, index) => {
+      const selected = button.dataset.shot === shot
+      button.setAttribute('aria-pressed', String(selected))
+      frames[index].setAttribute('aria-hidden', String(!selected))
+    })
+  }
+
+  function showChronology(open: boolean) {
+    if (open) selectEvent('empty')
+    summary.inert = open
+    chronology.inert = !open
+    const target = open ? back : interval
+    target.focus({ preventScroll: true })
+  }
+
+  events.forEach(button => button.addEventListener('click', () => selectEvent(button.dataset.shot!)))
+  interval.addEventListener('click', () => showChronology(true))
+  back.addEventListener('click', () => showChronology(false))
+  chronology.addEventListener('keydown', event => {
+    if (event.key === 'Escape') showChronology(false)
+  })
+</script>
 <style>
+  .link {
+    margin-top: 1.65em;
+    color: #89500f;
+  }
+  .link:hover {
+    color: var(--night);
+  }
+  .screen {
+    display: grid;
+    overflow: clip;
+  }
+  .summary,
+  #chronology {
+    grid-area: 1 / 1;
+    min-width: 0;
+    transition: transform 0.48s cubic-bezier(.22,.8,.25,1);
+  }
+  .summary[inert] {
+    transform: translateX(calc(-100% - 4em));
+  }
+  #chronology {
+    display: flex;
+    flex-direction: column;
+  }
+  #chronology[inert] {
+    transform: translateX(calc(100% + 4em));
+  }
+  #chronology .bar {
+    min-height: 2.8em;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32em;
+    color: var(--accent);
+    background: #ffbf241a;
+    padding: 0.48em 0.65em;
+    border-radius: 0.48em;
+    font-weight: 500;
+    vertical-align: middle;
+  }
+  button:hover {
+    color: var(--night);
+    background: var(--accent);
+  }
+  button svg {
+    width: 1em;
+    height: 1em;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    fill: none;
+  }
+  .back {
+    padding: 0.7em 0.9em;
+    gap: 0.55em;
+  }
   table {
     width: 100%;
     border-collapse: collapse;
@@ -123,17 +238,22 @@ const duration = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} ч ${m % 60}�
     text-align: left;
   }
   .marked {
-    color: var(--accent);
-    background: #ffbf241a;
-    padding: 0.35em 0.62em;
-    border-radius: 0.38em;
+    position: relative;
+    margin-block: -0.65em;
   }
-  .link {
-    margin-top: 1.65em;
-    color: #89500f;
+  .marked::after {
+    content: '';
+    position: absolute;
+    inset: -0.55em;
   }
-  .link:hover {
-    color: var(--night);
+  @media (prefers-reduced-motion: no-preference) {
+    .in-view .summary:not([inert]) .marked:not(:hover, :focus-visible) {
+      animation: pulse 2s ease-out 3;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 #ffbe2759; }
+      75%, 100% { box-shadow: 0 0 0 0.6em #ffbe2700; }
+    }
   }
   @media (max-width: 450px) {
     .metrics strong {

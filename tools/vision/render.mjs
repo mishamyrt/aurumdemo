@@ -82,7 +82,23 @@ try {
   const ffmpeg = (...args) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args])
   const fps = 25
   const preview = process.argv.includes('--preview')
-  for (const { id } of equipment) {
+  const deckOnly = process.argv.includes('--deck')
+  if (deckOnly || !process.argv.includes('--icons')) {
+    const shots = await page.evaluate(async () => {
+      const { createDeck } = await import('/model.js')
+      const canvas = document.createElement('canvas')
+      canvas.width = 1100
+      canvas.height = 960
+      const render = createDeck(canvas)
+      return ['open', 'empty', 'closed'].map(event => {
+        render(event)
+        return [event, canvas.toDataURL('image/webp', 0.85).split(',')[1]]
+      })
+    })
+    for (const [event, data] of shots)
+      await writeFile(join(preview ? dir : path, 'deck-' + event + '.webp'), Buffer.from(data, 'base64'))
+  }
+  for (const { id } of deckOnly ? [] : equipment) {
     await page.evaluate((id) => window.plant(id), id)
     const capture = async (time, name, overview = time < cut) => {
       const frame = await page.evaluate(([t, wide]) => window.draw(t, wide), [time, overview])
