@@ -7,7 +7,7 @@ const format = new Intl.NumberFormat("ru-RU", { useGrouping: "always" });
 const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
 ---
 
-<figure aria-label="Как АурумВижн считает подачи песков" data-stage="0">
+<figure aria-label="Как AurumVision считает подачи песков" data-stage="0">
     <div class="stages" role="group" aria-label="Этапы видеоаналитики">
         {["Распознавание", "Учёт подач", "Объём за смену"].map((name, i) => (
             <button type="button" aria-pressed={i === 0}>
