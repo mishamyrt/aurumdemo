@@ -1,0 +1,353 @@
+---
+import PillLink from "../components/PillLink.astro";
+import { products } from "../data/products";
+
+const navigation = {
+    home: [
+        ["products", "Решения"],
+        ["services", "Услуги"],
+        ["about", "О компании"],
+    ],
+    aurumgpt: [
+        ["management", "Как работает"],
+        ["agents", "Агенты"],
+        ["workspace", "Интерфейс"],
+    ],
+    geoportal: [
+        ["layers", "Карта"],
+        ["grid", "Бурение"],
+        ["cut", "Разрезы"],
+        ["management", "Показатели"],
+        ["workspace", "Интерфейс"],
+    ],
+    aurumvision: [
+        ["production", "Смены"],
+        ["recording", "Видеоархив"],
+        ["plan", "План"],
+        ["openings", "Безопасность"],
+        ["workspace", "Интерфейс"],
+    ],
+};
+
+interface Props {
+    page?: keyof typeof navigation;
+}
+const { page = "home" } = Astro.props;
+const product = products.find((item) => item.id === page);
+const links = navigation[page];
+const contact = product
+    ? `mailto:sales@aurumit-tech.ru?subject=Демо%20${product.name}`
+    : "#contacts";
+---
+
+<header class:list={["site-header", { wide: links.length > 3 }]}>
+    <a
+        class="logo"
+        href={product ? `${import.meta.env.BASE_URL}/#${product.id}` : "#top"}
+        aria-label={product ? "К решениям AurumIT" : "AurumIT — наверх"}
+    >
+        <img
+            src={`${import.meta.env.BASE_URL}/images/aurumit.svg`}
+            alt="AurumIT"
+            width="2278"
+            height="411"
+        />
+    </a>
+    <nav
+        id="navigation"
+        aria-label={
+            product
+                ? "Разделы страницы «" + product.name + "»"
+                : "Основное меню"
+        }
+    >
+        {links.map(([id, label]) => (
+            <a href={"#" + id}>{label}</a>
+        ))}
+    </nav>
+    <PillLink href={contact} secondary>
+        {product ? "Запросить демо" : "Связаться"}
+    </PillLink>
+    <button
+        type="button"
+        aria-controls="navigation"
+        aria-expanded="false"
+        aria-label="Меню"
+    ></button>
+    <span class="surface" aria-hidden="true"></span>
+</header>
+
+<script>
+    const header = document.querySelector<HTMLElement>(".site-header")!;
+    const menu = header.querySelector("nav")!;
+    const toggle = header.querySelector("button")!;
+    const parts = [
+        ...header.querySelectorAll<HTMLElement>(".surface, a, button"),
+    ];
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let moves: Animation[] = [];
+
+    let previousY = 0;
+    let downward = 0;
+
+    function stopMoves() {
+        for (const move of moves) move.cancel();
+        moves = [];
+    }
+    reduced.addEventListener("change", stopMoves);
+
+    function setCompact(compact: boolean, animate = true) {
+        if (header.classList.contains("compact") === compact) return;
+
+        // Capture the current positions even if the previous move is still running.
+        // Lay out the new state once, then animate only the visual difference.
+        const measure = () => parts.map((part) => part.getBoundingClientRect());
+        const before = animate && !reduced.matches ? measure() : null;
+        stopMoves();
+        header.classList.toggle("compact", compact);
+        if (!before) return;
+
+        const after = measure();
+        const easing = getComputedStyle(header)
+            .getPropertyValue("--ease")
+            .trim();
+        parts.forEach((part, i) => {
+            const from = before[i];
+            const to = after[i];
+            if (!from.width || !to.width || !to.height) return;
+            const x = from.left - to.left;
+            const y = from.top - to.top;
+            const transform = `translate(${x}px, ${y}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+            moves.push(
+                part.animate([{ transform }, { transform: "none" }], {
+                    duration: 420,
+                    easing,
+                }),
+            );
+        });
+    }
+
+    function updateHeader(animate = true) {
+        // Ignore elastic scrolling at the ends of the page.
+        const y = Math.max(
+            0,
+            Math.min(
+                window.scrollY,
+                document.documentElement.scrollHeight - innerHeight,
+            ),
+        );
+        const delta = y - previousY;
+        previousY = y;
+        const open = menu.classList.contains("open");
+        setCompact(y > 24 || open, animate);
+        if (y <= 24 || delta < 0 || open) {
+            downward = 0;
+            header.classList.remove("away");
+        } else {
+            downward += delta;
+            if (y > 96 && downward >= 12) header.classList.add("away");
+        }
+    }
+    function restoreHeader() {
+        previousY = window.scrollY;
+        downward = 0;
+        header.classList.remove("away");
+        updateHeader(false);
+    }
+    restoreHeader();
+    window.addEventListener("scroll", () => updateHeader(), { passive: true });
+    window.addEventListener("pageshow", restoreHeader);
+    header.addEventListener("focusin", restoreHeader);
+
+    function openMenu(open: boolean) {
+        if (open === menu.classList.contains("open")) return;
+        setCompact(open || window.scrollY > 24);
+        toggle.setAttribute("aria-expanded", String(open));
+        menu.classList.toggle("open", open);
+    }
+    matchMedia("(max-width: 950px)").addEventListener("change", () =>
+        openMenu(false),
+    );
+    toggle.onclick = (event) => {
+        const open = !menu.classList.contains("open");
+        openMenu(open);
+        if (open && event.detail === 0) menu.querySelector("a")?.focus();
+    };
+    document.addEventListener("click", (event) => {
+        if (event.target !== toggle) openMenu(false);
+    });
+    document.addEventListener("focusin", (event) => {
+        if (!header.contains(event.target as Node)) openMenu(false);
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && menu.classList.contains("open")) {
+            openMenu(false);
+            toggle.focus();
+        }
+    });
+</script>
+
+<style>
+    header {
+        --ease: cubic-bezier(0.22, 0.8, 0.25, 1);
+        --capsule: 46em;
+        position: fixed;
+        inset: clamp(17px, 2vw, 45px) 0 auto;
+        margin-inline: auto;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: calc(100% - 2 * var(--pad));
+        padding: 0;
+        border-radius: 999px;
+        font-size: 15px;
+        letter-spacing: var(--letter-spacing-text);
+        white-space: nowrap;
+        transition: transform 240ms var(--ease);
+    }
+    header :global(a),
+    button,
+    .surface {
+        transform-origin: top left;
+    }
+    .wide {
+        --capsule: 57em;
+    }
+    .compact {
+        top: clamp(12px, 1.1vw, 24px);
+        width: min(100% - 2rem, var(--capsule));
+        padding: 0.45em 0.45em 0.45em 1.5em;
+    }
+    .compact.away:not(:has(.open, :focus-visible)) {
+        transform: translateY(calc(-100% - 40px));
+        pointer-events: none;
+    }
+    .surface {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        border-radius: inherit;
+        background: rgb(25 25 23 / 97%);
+        opacity: 0;
+        transition: opacity 420ms var(--ease);
+    }
+    .compact .surface {
+        opacity: 1;
+    }
+    .surface,
+    nav.open {
+        box-shadow:
+            inset 0 0 0 1px #ffffff1a,
+            0 6px 24px #12110c24;
+    }
+    .logo img {
+        width: clamp(130px, 11vw, 230px);
+        height: auto;
+        transition: filter var(--hover-fade);
+    }
+    .logo:hover img {
+        filter: brightness(1.3);
+    }
+    .compact .logo img {
+        width: 6.6em;
+    }
+    nav {
+        display: flex;
+        align-items: center;
+        gap: 2.65vw;
+    }
+    .compact nav {
+        gap: 1.8em;
+    }
+    nav a {
+        padding-block: 0.4em;
+        font-weight: 450;
+    }
+    nav a:hover,
+    button:hover {
+        color: var(--gold);
+    }
+    button {
+        display: none;
+        border-radius: 50%;
+    }
+
+    @media (max-width: 950px) {
+        header,
+        .compact {
+            --capsule: 36em;
+            top: 12px;
+        }
+        header {
+            width: calc(100% - 2 * var(--pad));
+        }
+        .compact {
+            width: min(100% - 20px, var(--capsule));
+            padding: 5px 7px 5px 18px;
+        }
+        .logo {
+            margin-right: auto;
+        }
+        .logo img {
+            width: min(30vw, 120px);
+        }
+        .compact .logo img {
+            width: min(24vw, 96px);
+        }
+        nav {
+            display: none;
+            position: absolute;
+            inset: calc(100% + 8px) 0 auto;
+            max-height: calc(100dvh - 90px);
+            overflow-y: auto;
+            padding: 12px 22px;
+            border-radius: 26px;
+        }
+        nav.open,
+        .compact nav.open {
+            display: grid;
+            gap: 0;
+            background: #191917;
+        }
+        nav a {
+            padding-block: 14px;
+        }
+        nav a + a {
+            border-top: 1px solid #ffffff24;
+        }
+        button {
+            flex: none;
+            display: grid;
+            place-content: center;
+            width: 44px;
+            height: 44px;
+            gap: 6px;
+            margin-left: clamp(2px, 1vw, 10px);
+        }
+        button::before,
+        button::after {
+            content: "";
+            width: 22px;
+            height: 1.5px;
+            background: currentColor;
+            transition: transform 0.25s;
+        }
+        button[aria-expanded="true"]::before {
+            transform: translateY(3.75px) rotate(45deg);
+        }
+        button[aria-expanded="true"]::after {
+            transform: translateY(-3.75px) rotate(-45deg);
+        }
+    }
+    @media (max-width: 360px) {
+        .logo img {
+            width: 27vw;
+        }
+        header :global(.secondary) {
+            font-size: 13px;
+            padding-inline: 0.8em;
+        }
+    }
+</style>

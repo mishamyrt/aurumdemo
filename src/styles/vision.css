@@ -23,19 +23,7 @@
   grid-area: 1/2;
 }
 .chapter .eyebrow {
-  font-size: clamp(14px, 1.16vw, 24px);
-  letter-spacing: -0.02em;
   color: #68635b;
-}
-.chapter h2,
-#workspace h2 {
-  font-size: clamp(42px, 4.35vw, 116px);
-  letter-spacing: -0.052em;
-  line-height: 1.02;
-  text-wrap: balance;
-}
-.chapter h2 {
-  margin: 0.3em 0 0.4em;
 }
 .chapter p {
   max-width: 27em;
@@ -50,9 +38,9 @@
   min-width: 0;
   background: #0b0b0b;
   color: #fafafa;
+  font: var(--typography-caption);
+  letter-spacing: var(--typography-caption_spacing);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.018em;
-  font-size: clamp(13px, 1.06vw, 25px);
   padding: 1.65em;
   border-radius: 1.25em;
   box-shadow:
@@ -67,10 +55,8 @@
   flex-wrap: wrap;
 }
 .screen h3 {
-  font-size: 1.36em;
-  font-weight: 550;
-  letter-spacing: -0.032em;
-  line-height: 1.15;
+  font: var(--typography-panel-heading);
+  letter-spacing: var(--typography-panel-heading_spacing);
 }
 .screen .muted {
   color: var(--secondary);
@@ -91,7 +77,7 @@
   display: block;
   font-size: 2.08em;
   font-weight: 520;
-  letter-spacing: -0.045em;
+  letter-spacing: var(--letter-spacing-tighter);
   margin-top: 0.18em;
 }
 .screen .metrics strong small {
@@ -117,7 +103,6 @@
   }
   .chapter h2,
   #workspace h2 {
-    font-size: clamp(38px, 7vw, 72px);
     max-width: 14em;
   }
   .chapter p {

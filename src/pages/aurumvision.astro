@@ -2,15 +2,16 @@
 import { Font } from "astro:assets";
 import "../styles/global.css";
 import "../styles/vision.css";
+import DebugGrid from "../components/DebugGrid.astro";
 import PageLoad from "../components/PageLoad.astro";
-import Footer from "../components/Footer.astro";
-import Header from "../components/Header.astro";
-import Scanner from "../components/aurumvision/Scanner.astro";
-import Production from "../components/aurumvision/Production.astro";
-import Recording from "../components/aurumvision/Recording.astro";
-import Plan from "../components/aurumvision/Plan.astro";
-import Openings from "../components/aurumvision/Openings.astro";
-import Workspace from "../components/aurumvision/Workspace.astro";
+import Footer from "../blocks/Footer.astro";
+import Header from "../blocks/Header.astro";
+import Scanner from "../blocks/aurumvision/Scanner.astro";
+import Production from "../blocks/aurumvision/Production.astro";
+import Recording from "../blocks/aurumvision/Recording.astro";
+import Plan from "../blocks/aurumvision/Plan.astro";
+import Openings from "../blocks/aurumvision/Openings.astro";
+import Workspace from "../blocks/aurumvision/Workspace.astro";
 ---
 
 <!doctype html>
@@ -41,6 +42,7 @@ import Workspace from "../components/aurumvision/Workspace.astro";
             <Workspace />
         </main>
         <Footer />
+        <DebugGrid />
     </body>
 </html>
 <script>

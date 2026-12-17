@@ -1,0 +1,85 @@
+:root {
+  --typography-family: var(--typography-font-family-sans-serif), sans-serif;
+
+  --letter-spacing-text: -0.008em;
+  --letter-spacing-tight: -0.025em;
+  --letter-spacing-tighter: -0.04em;
+  --letter-spacing-tightest: -0.06em;
+
+  --typography-caption_base: clamp(14px, 1.05vw, 22px);
+  --typography-caption: 400 var(--typography-caption_base) / 1.3 var(--typography-family);
+  --typography-caption_spacing: var(--letter-spacing-text);
+
+  --typography-text-s_base: clamp(14px, 1.15vw, 24px);
+  --typography-text-s: 400 var(--typography-text-s_base) / 1.4 var(--typography-family);
+  --typography-text-s_spacing: -0.012em;
+
+  --typography-text-m_base: clamp(16px, 1.3vw, 24px);
+  --typography-text-m: 400 var(--typography-text-m_base) / 1.45 var(--typography-family);
+  --typography-text-m_spacing: var(--letter-spacing-text);
+
+  --typography-label_base: clamp(15px, 1.2vw, 26px);
+  --typography-label: 400 var(--typography-label_base) / 1.2 var(--typography-family);
+  --typography-label_spacing: var(--letter-spacing-tight);
+
+  --typography-panel-heading_base: 1.36em;
+  --typography-panel-heading: 550 var(--typography-panel-heading_base) / 1.15 var(--typography-family);
+  --typography-panel-heading_spacing: var(--letter-spacing-tight);
+
+  /* Keep mobile sizes through 800px, then scale to the 1440px layout. */
+  --heading-step: calc((100vw - 800px) / (1440 - 800));
+
+  --typography-heading-s_base: clamp(22px, 22px + 6 * var(--heading-step), 45px);
+  --typography-heading-s: 500 var(--typography-heading-s_base) / 1.1 var(--typography-family);
+  --typography-heading-s_spacing: var(--letter-spacing-tight);
+
+  --typography-heading-m_base: clamp(28px, 28px + 16 * var(--heading-step), 78px);
+  --typography-heading-m: 460 var(--typography-heading-m_base) / 1.06 var(--typography-family);
+  --typography-heading-m_spacing: -0.035em;
+
+  --typography-heading-l_base: clamp(36px, 36px + 24 * var(--heading-step), 116px);
+  --typography-heading-l: 440 var(--typography-heading-l_base) / 1.02 var(--typography-family);
+  --typography-heading-l_spacing: var(--letter-spacing-tighter);
+
+  --typography-heading-xl_base: clamp(44px, 44px + 36 * var(--heading-step), 138px);
+  --typography-heading-xl: 440 var(--typography-heading-xl_base) / 1 var(--typography-family);
+  --typography-heading-xl_spacing: -0.045em;
+}
+
+h1,
+.display {
+  /* Each cover sets its own size to fit the artwork and line breaks. */
+  font: 480 var(--typography-display_base, var(--typography-heading-xl_base)) / 0.97 var(--typography-family);
+  letter-spacing: -0.017em;
+}
+
+h2 {
+  font: var(--typography-heading-l);
+  letter-spacing: var(--typography-heading-l_spacing);
+}
+
+h3 {
+  font: var(--typography-heading-m);
+  letter-spacing: var(--typography-heading-m_spacing);
+}
+
+.brand {
+  font: var(--typography-heading-s);
+  letter-spacing: var(--typography-heading-s_spacing);
+}
+
+.eyebrow {
+  font: var(--typography-text-s);
+  letter-spacing: var(--typography-text-s_spacing);
+}
+
+.eyebrow + h2 {
+  margin: 0.3em 0 0.4em;
+  text-wrap: balance;
+}
+
+p {
+  font: var(--typography-text-m);
+  letter-spacing: var(--typography-text-m_spacing);
+  text-wrap: pretty;
+}

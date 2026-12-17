@@ -1,0 +1,87 @@
+---
+interface Props {
+  stepBaseVar?: string;
+}
+
+const { stepBaseVar = "--layout-grid-base" } = Astro.props;
+---
+
+<div
+  class="fullscreen-grid"
+  data-fullscreen-grid
+  style={`--grid-step-base: var(${stepBaseVar});`}
+  aria-hidden="true"
+  hidden
+></div>
+
+<script>
+  const grid = document.querySelector<HTMLElement>("[data-fullscreen-grid]");
+
+  if (grid) {
+    let offsetX = -1;
+    let offsetY = 1;
+
+    const updatePosition = () => {
+      grid.style.backgroundPosition = `${offsetX}px ${offsetY}px`;
+    };
+
+    document.addEventListener("keydown", (event) => {
+      if (event.ctrlKey && !event.metaKey && event.code === "KeyG") {
+        event.preventDefault();
+        grid.hidden = !grid.hidden;
+        return;
+      }
+
+      if (grid.hidden) {
+        return;
+      }
+
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        offsetY -= 1;
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        offsetY += 1;
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        offsetX -= 1;
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        offsetX += 1;
+      } else {
+        return;
+      }
+
+      updatePosition();
+    });
+
+    updatePosition();
+  }
+</script>
+
+<style>
+  :global(body):has(> .fullscreen-grid:not([hidden])) {
+    position: relative;
+  }
+
+  .fullscreen-grid {
+    --grid-line-color: rgb(255 0 0 / 18%);
+
+    position: absolute;
+    inset: -1px 0 0;
+    z-index: 2147483647;
+    pointer-events: none;
+    background-image:
+      linear-gradient(
+        to right,
+        var(--grid-line-color) 0.5px,
+        transparent 0.5px
+      ),
+      linear-gradient(
+        to bottom,
+        var(--grid-line-color) 0.5px,
+        transparent 0.5px
+      );
+    background-size: var(--grid-step-base) var(--grid-step-base);
+  }
+</style>

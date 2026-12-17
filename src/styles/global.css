@@ -1,3 +1,5 @@
+@import "./typography.css";
+
 .video-error {
   margin-top: 0.6em;
   font-size: 0.9em;
@@ -8,15 +10,17 @@
   --paper: #f3f1ea;
   --muted-on-dark: #c3bfb6;
   --gold: #f6c76c;
+  /* 9px at 990px, 11.5px at 1440px */
+  --layout-grid-base: clamp(9px, 3.5px + 100vw / 180, 11.5px);
   --pad: 4.65vw;
   --space: clamp(72px, 9vw, 180px);
   --line: color-mix(in srgb, currentColor 22%, transparent);
-  font-family: var(--typography-font-family-sans-serif), sans-serif;
+  --header-clearance: clamp(86px, 6vw, 112px);
+  font-family: var(--typography-family);
   color: var(--paper);
   background: var(--night);
   font-synthesis: none;
   scroll-behavior: smooth;
-  --header-clearance: clamp(86px, 6vw, 112px);
 }
 :where(main, footer) :focus-visible,
 #about {
@@ -68,30 +72,14 @@ svg {
   color: var(--night);
   background: var(--gold);
 }
-h1,
-h2,
-h3 {
-  font-weight: 440;
-  line-height: 0.99;
-  letter-spacing: -0.015em;
-}
-h2 {
-  font-size: clamp(42px, 6.7vw, 148px);
-}
-p {
-  font-size: clamp(16px, 1.3vw, 24px);
-  line-height: 1.46;
-  letter-spacing: -0.02em;
-  text-wrap: pretty;
-}
 .link {
   display: inline-flex;
   align-items: center;
-  gap: 0.9em;
+  gap: 0.5em;
   border-bottom: 0.5px solid;
   padding-bottom: 0.1em;
-  font-size: clamp(15px, 1.14vw, 22px);
-  letter-spacing: -0.02em;
+  font: var(--typography-label);
+  letter-spacing: var(--typography-label_spacing);
 }
 .link svg {
   transition: transform 0.3s;

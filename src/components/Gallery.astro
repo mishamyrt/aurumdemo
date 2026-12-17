@@ -228,8 +228,8 @@ const { product } = Astro.props;
     }
     .description {
         gap: 1.5vw;
-        font-size: clamp(14px, 1vw, 20px);
-        letter-spacing: -0.018em;
+        font: var(--typography-caption);
+        letter-spacing: var(--typography-caption_spacing);
     }
     .captions {
         display: grid;
@@ -278,7 +278,8 @@ const { product } = Astro.props;
         animation: fill 6s linear forwards paused;
     }
     product-gallery:not(:has(:focus-visible))
-        .stage:not([aria-busy]) + .playing
+        .stage:not([aria-busy])
+        + .playing
         .dots
         [aria-current="true"]
         span::before {

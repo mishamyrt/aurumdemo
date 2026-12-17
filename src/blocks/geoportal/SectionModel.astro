@@ -1,0 +1,280 @@
+---
+import { lines, views } from "../../scripts/geo-section";
+import Loader from "../../components/Loader.astro";
+---
+
+<figure aria-label="Цифровой двойник рудника" hidden inert>
+    <div class="stages" role="group" aria-label="Режим просмотра модели">
+        {views.map(({ name }, i) => (
+            <button type="button" aria-pressed={i === 0}>
+                {name}
+            </button>
+        ))}
+    </div>
+    <div class="model">
+        <Loader />
+        <canvas
+            width="800"
+            height="556"
+            role="slider"
+            aria-label="Буровая линия"
+            aria-valuemin={lines[0].id}
+            aria-valuemax={lines[lines.length - 1].id}
+        ></canvas>
+        <div class="wells" role="group" aria-label="Скважины" hidden>
+            {lines[0].sand.map((_, i) => (
+                <button type="button" aria-label={`Скважина ${i + 1}`}></button>
+            ))}
+        </div>
+        <output aria-live="polite" aria-atomic="true" hidden>
+            <strong></strong> <span></span>
+        </output>
+        <div class="report" aria-live="polite" aria-atomic="true" hidden>
+            <strong></strong>
+            {["Пробурили", "Потратили"].map((name) => (
+                <div>
+                    <div class="metric">
+                        {name} <span></span>
+                    </div>
+                    <div class="track">
+                        <div></div>
+                    </div>
+                </div>
+            ))}
+        </div>
+    </div>
+    <figcaption>
+        <button class="next" type="button">
+            <span>{views[0].next}</span>
+            <svg
+                width="19"
+                height="16"
+                viewBox="0 0 19 16"
+                fill="none"
+                aria-hidden="true"
+            >
+                <path
+                    d="M0 8h17m-7-7 7 7-7 7"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                />
+            </svg>
+        </button>
+    </figcaption>
+</figure>
+
+<script>
+    import { mountSection } from "../../scripts/geo-section";
+    mountSection(document.querySelector<HTMLElement>("#geoportal figure")!);
+</script>
+
+<style>
+    figure {
+        position: relative;
+        margin: 0;
+        min-width: 0;
+        width: 100%;
+        max-width: 1220px;
+        justify-self: center;
+        font: var(--typography-text-s);
+        letter-spacing: var(--typography-text-s_spacing);
+    }
+    .stages,
+    figcaption {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        margin-inline: 5%;
+    }
+    .stages {
+        color: #716f67;
+        column-gap: 1em;
+        font-weight: 480;
+    }
+    .stages button {
+        min-height: 44px;
+        letter-spacing: inherit;
+    }
+    .stages button + button {
+        display: flex;
+        align-items: center;
+        column-gap: inherit;
+        flex: 1;
+    }
+    .stages button + button::before {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #cbc9bd;
+    }
+    .stages [aria-pressed="true"],
+    .stages button:hover {
+        color: var(--night);
+    }
+    .stages [aria-pressed="true"] {
+        font-weight: 620;
+    }
+    .model {
+        position: relative;
+        container-type: inline-size;
+    }
+    canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+    .wells button {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        width: 8.2%;
+        border-radius: 12px;
+        cursor: crosshair;
+    }
+    :is(button, canvas):focus-visible {
+        outline: 3px solid var(--olive);
+        outline-offset: 3px;
+    }
+    output,
+    .report {
+        position: absolute;
+        border-radius: 0.85em;
+        background: var(--night);
+        color: var(--paper);
+        font-size: 0.91em;
+        box-shadow: 0 4px 16px #21190326;
+        pointer-events: none;
+        animation: appear 0.28s ease-out;
+    }
+    @keyframes appear {
+        from {
+            opacity: 0;
+        }
+    }
+    output {
+        transform: translate(calc(-1 * var(--anchor)), -100%);
+        text-align: center;
+        padding: 0.62em 0.95em;
+        white-space: nowrap;
+    }
+    output::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: var(--anchor);
+        height: var(--leader);
+        width: 1px;
+        background: var(--night);
+    }
+    strong {
+        display: block;
+        font-weight: 510;
+    }
+    output span {
+        color: #d3cfc6;
+        font-size: 0.9em;
+    }
+    .report {
+        top: 15%;
+        left: 7%;
+        width: min(22em, 68%);
+        padding: 1.3em 1.5em 1.5em;
+        background: rgb(16 16 15 / 95%);
+    }
+    .report strong {
+        font-size: 1.22em;
+    }
+    .metric {
+        margin: 1.1em 0 0.5em;
+        display: flex;
+        justify-content: space-between;
+        color: #c3bfb6;
+    }
+    .metric span {
+        color: var(--paper);
+        font-variant-numeric: tabular-nums;
+    }
+    .track {
+        border-radius: 99px;
+        background: #ffffff3b;
+    }
+    .track div {
+        height: 0.32em;
+        border-radius: inherit;
+        background: var(--gold);
+        transform-origin: left;
+        transition: transform 0.55s ease;
+        animation: grow 0.65s ease;
+    }
+    @keyframes grow {
+        from {
+            transform: scaleX(0);
+        }
+    }
+    figcaption {
+        justify-content: flex-end;
+        margin-top: 0.5em;
+        font-weight: 500;
+    }
+    .next {
+        display: flex;
+        flex: none;
+        max-width: 100%;
+        gap: 0.95em;
+        align-items: center;
+        border-radius: 999px;
+        background: var(--olive);
+        color: #fff;
+        letter-spacing: inherit;
+        min-height: max(42px, 2.85em);
+        padding: 0 1.15em 0 1.32em;
+    }
+    .next:hover {
+        background: #404630;
+    }
+    .next svg {
+        width: 1em;
+        height: auto;
+    }
+    .next.back svg {
+        order: -1;
+        transform: rotate(180deg);
+    }
+    @media (max-width: 900px) {
+        figure {
+            max-width: 660px;
+        }
+    }
+    @media (max-width: 600px) {
+        .model {
+            margin-inline: -4vw;
+        }
+        .stages,
+        figcaption {
+            margin-inline: 0;
+        }
+        .stages {
+            column-gap: 0.5em;
+        }
+        .report,
+        output {
+            font-size: clamp(11px, 3.1vw, 14px);
+        }
+        .report {
+            top: 8%;
+            padding: 1em;
+        }
+        .next {
+            padding-inline: 1em;
+            gap: 0.65em;
+        }
+    }
+    @media (max-width: 360px) {
+        figure {
+            font-size: 13px;
+        }
+        .stages {
+            column-gap: 0.3em;
+        }
+    }
+</style>

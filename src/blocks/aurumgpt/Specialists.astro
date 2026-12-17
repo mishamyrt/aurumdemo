@@ -1,0 +1,374 @@
+---
+import { agents, sites } from "../../data/agents";
+import SegmentedControl from "../../components/SegmentedControl.astro";
+import Comparison from "./Comparison.astro";
+import SectionDiagram from "./SectionDiagram.astro";
+
+const stops = [
+    ["08:10–08:50", "Ожидание воды", 40],
+    ["11:00–11:25", "Ремонт насоса", 25],
+    ["14:15–14:55", "Ожидание воды", 40],
+] as const;
+const options = agents.map(({ role, id }) => ({
+    label: role,
+    controls: "agent-" + id,
+}));
+---
+
+<section id="agents" aria-labelledby="agents-title">
+    <h2 id="agents-title">
+        У каждого специалиста
+        <br />
+        свои инструменты
+    </h2>
+    <div class="switcher">
+        <SegmentedControl
+            label="Выберите специалиста"
+            options={options}
+            name="agent"
+        />
+    </div>
+    {agents.map(({ id, question, task, result }, index) => (
+        <article id={options[index].controls} hidden={index !== 0}>
+            <div>
+                <h3>{question}</h3>
+                <p>{task}</p>
+                {result && <p class="conclusion">{result}</p>}
+            </div>
+            <div class="example">
+                {id === "management" && (
+                    <div class="report">
+                        <div class="line">
+                            <strong>Бурение за неделю</strong>
+                            <span>План · 1 000 м</span>
+                        </div>
+                        <div class="volume">
+                            920 м <small>92%</small>
+                        </div>
+                        {sites.map(({ name, plan, actual }) => (
+                            <div class="site">
+                                <div class="line">
+                                    <span>{name}</span>
+                                    <b>
+                                        {actual} м из {plan} м
+                                    </b>
+                                </div>
+                                <div class="track">
+                                    <div
+                                        style={`width:${(100 * actual) / plan}%`}
+                                    ></div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+                {id === "geology" && <SectionDiagram />}
+                {id === "supply" && <Comparison />}
+                {id === "legal" && (
+                    <div class="contract">
+                        <strong>Договор подряда · Пункт 4.2</strong>
+                        <div class="versions">
+                            {["Первая редакция", "Новая редакция"].map(
+                                (title, i) => (
+                                    <div>
+                                        <small>{title}</small>
+                                        Заказчик перечисляет аванс в размере{" "}
+                                        <mark>{i ? 35 : 20}%</mark> от стоимости
+                                        работ.
+                                    </div>
+                                ),
+                            )}
+                        </div>
+                        <div class="line">
+                            <span>Приложение 1 · Первый платёж</span>
+                            <b>20%</b>
+                        </div>
+                    </div>
+                )}
+                {id === "production" && (
+                    <div class="stops">
+                        <strong>Журнал смены</strong>
+                        {stops.map(([time, reason, minutes]) => (
+                            <div class="entry">
+                                <span>{time}</span>
+                                {reason}
+                                <b>{minutes} мин</b>
+                            </div>
+                        ))}
+                        <div class="split">
+                            <div>Вода · 80 мин</div>
+                            <div>Насос · 25 мин</div>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </article>
+    ))}
+</section>
+
+<script>
+    const block = document.querySelector<HTMLElement>("#agents")!;
+    const track = block.querySelector<HTMLElement>(".switcher")!;
+    const buttons = [...track.querySelectorAll<HTMLButtonElement>("button")];
+    function fadeEdges() {
+        track.classList.toggle("left", track.scrollLeft > 1);
+        track.classList.toggle(
+            "right",
+            track.scrollWidth - track.clientWidth - track.scrollLeft > 1,
+        );
+    }
+    track.addEventListener("scroll", fadeEdges);
+    new ResizeObserver(fadeEdges).observe(track);
+    document.fonts.ready.then(fadeEdges);
+    for (const button of buttons) {
+        button.addEventListener("click", () => {
+            const offset =
+                button.getBoundingClientRect().left -
+                track.getBoundingClientRect().left;
+            track.scrollBy({
+                left: offset + (button.offsetWidth - track.clientWidth) / 2,
+            });
+        });
+    }
+    // Existing deep links to the old sections open the corresponding example.
+    function openAgent() {
+        const id =
+            location.hash === "#comparison" ? "supply" : location.hash.slice(1);
+        if (!id || id === "management") return;
+        const button = buttons.find(
+            (item) => item.getAttribute("aria-controls") === "agent-" + id,
+        );
+        if (button) {
+            button.click();
+            block.scrollIntoView({ behavior: "instant" });
+        }
+    }
+    window.addEventListener("hashchange", openAgent);
+    window.addEventListener("load", openAgent, { once: true });
+</script>
+
+<style>
+    section {
+        background: var(--paper);
+        color: var(--night);
+        padding: var(--space) var(--pad);
+    }
+    h2 {
+        font: var(--typography-heading-xl);
+        letter-spacing: var(--typography-heading-xl_spacing);
+    }
+    .switcher {
+        width: fit-content;
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+        border-radius: 999px;
+        margin: clamp(32px, 4vw, 84px) 0;
+        font: var(--typography-label);
+        letter-spacing: var(--typography-label_spacing);
+        white-space: nowrap;
+    }
+    .switcher :global(.segments) {
+        width: max-content;
+    }
+    .switcher :global(.segment) {
+        padding-inline: 1.1em;
+    }
+    article:not([hidden]) {
+        display: grid;
+        grid-template-columns: 39% 53%;
+        align-items: center;
+        min-height: 28vw;
+        justify-content: space-between;
+        animation: enter 0.42s both;
+    }
+    @keyframes enter {
+        from {
+            opacity: 0;
+            transform: translateY(7px);
+        }
+    }
+    h3 {
+        text-wrap: balance;
+        margin-bottom: 0.55em;
+    }
+    p {
+        color: #56534e;
+        max-width: 30em;
+    }
+    .conclusion {
+        margin-top: 1.2em;
+        font-weight: 500;
+        color: var(--night);
+    }
+    .example {
+        background: #191918;
+        color: var(--paper);
+        border-radius: 1.35em;
+        font-size: var(--typography-text-m_base);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: var(--letter-spacing-text);
+        padding: 2em;
+        box-shadow: 0 34px 68px -38px #21190970;
+        min-width: 0;
+    }
+    .line,
+    .entry {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5em;
+    }
+    strong,
+    b {
+        font-weight: 500;
+    }
+    strong {
+        font-size: 1.25em;
+    }
+    .report > .line span,
+    .entry span,
+    small {
+        color: var(--muted-on-dark);
+    }
+    .volume {
+        font-size: 3.6em;
+        letter-spacing: var(--letter-spacing-tighter);
+        margin: 0.35em 0;
+    }
+    .volume small {
+        font-size: 0.5em;
+        letter-spacing: var(--letter-spacing-tight);
+        color: var(--gold);
+    }
+    .site {
+        margin-top: 1.5em;
+    }
+    .track {
+        height: 0.65em;
+        background: #42413c;
+        margin-top: 0.55em;
+    }
+    .track div,
+    .split {
+        height: 100%;
+        transform-origin: left;
+        animation: grow 0.78s cubic-bezier(0.22, 0.8, 0.25, 1) both;
+    }
+    .track div {
+        background: var(--gold);
+    }
+    @keyframes grow {
+        from {
+            transform: scaleX(0);
+        }
+    }
+    .versions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        margin: 1.6em 0;
+        gap: 0.8em;
+        line-height: 1.5;
+    }
+    .versions div {
+        padding: 1.1em;
+        border-radius: 0.68em;
+        background: #272726;
+    }
+    .versions small {
+        display: block;
+        margin-bottom: 0.65em;
+    }
+    mark {
+        color: #d3b6a2;
+        background: transparent;
+        text-decoration: line-through;
+    }
+    .versions div + div mark {
+        color: var(--gold);
+        background: #f6c76c20;
+        text-decoration: none;
+        animation: enter 0.5s 0.2s both;
+    }
+    .contract b {
+        color: var(--gold);
+    }
+    .entry {
+        padding: 1em 0;
+        border-bottom: 1px solid #ffffff24;
+    }
+    .entry span {
+        margin-right: auto;
+    }
+    .entry b {
+        text-align: right;
+        width: 23%;
+    }
+    .split {
+        display: grid;
+        grid-template-columns: 80fr 25fr;
+        gap: 0.3em;
+        margin-top: 1.5em;
+    }
+    .split div {
+        padding-top: 0.64em;
+        border-top: 1em solid var(--gold);
+        font-size: 0.9em;
+    }
+    .split div + div {
+        border-color: #9c9b95;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .switcher {
+            scroll-behavior: smooth;
+        }
+    }
+    @media (max-width: 900px) {
+        article:not([hidden]) {
+            grid-template-columns: 100%;
+            gap: 28px;
+        }
+        .switcher {
+            background: #dfded5;
+        }
+        .switcher.left {
+            --left: transparent;
+        }
+        .switcher.right {
+            --right: transparent;
+        }
+        .switcher {
+            mask-image: linear-gradient(
+                90deg,
+                var(--left, black),
+                black 8%,
+                black 92%,
+                var(--right, black)
+            );
+        }
+        .example {
+            padding: 1.35em;
+        }
+    }
+    @media (max-width: 540px) {
+        .example {
+            font-size: 14px;
+            padding: 1.15em;
+        }
+        .versions {
+            grid-template-columns: 100%;
+        }
+        .entry {
+            font-size: 0.9em;
+        }
+        .entry b {
+            width: auto;
+        }
+        .report > .line {
+            flex-wrap: wrap;
+        }
+        .split {
+            grid-template-columns: 80fr minmax(7.5em, 25fr);
+        }
+    }
+</style>

@@ -1,12 +1,13 @@
 ---
 import { Font } from "astro:assets";
 import "../styles/global.css";
+import DebugGrid from "../components/DebugGrid.astro";
 import PageLoad from "../components/PageLoad.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
-import AgentStory from "../components/aurumgpt/AgentStory.astro";
-import Specialists from "../components/aurumgpt/Specialists.astro";
-import Workspace from "../components/aurumgpt/Workspace.astro";
+import Header from "../blocks/Header.astro";
+import Footer from "../blocks/Footer.astro";
+import AgentStory from "../blocks/aurumgpt/AgentStory.astro";
+import Specialists from "../blocks/aurumgpt/Specialists.astro";
+import Workspace from "../blocks/aurumgpt/Workspace.astro";
 ---
 
 <!doctype html>
@@ -32,5 +33,6 @@ import Workspace from "../components/aurumgpt/Workspace.astro";
             <Workspace />
         </main>
         <Footer />
+        <DebugGrid />
     </body>
 </html>

@@ -1,14 +1,15 @@
 ---
 import { Font } from "astro:assets";
 import "../styles/global.css";
+import DebugGrid from "../components/DebugGrid.astro";
 import PageLoad from "../components/PageLoad.astro";
-import Header from "../components/Header.astro";
-import Hero from "../components/Hero.astro";
-import Partners from "../components/Partners.astro";
-import Products from "../components/Products.astro";
-import Services from "../components/Services.astro";
-import Company from "../components/Company.astro";
-import Footer from "../components/Footer.astro";
+import Header from "../blocks/Header.astro";
+import Hero from "../blocks/Hero.astro";
+import Partners from "../blocks/Partners.astro";
+import Products from "../blocks/Products.astro";
+import Services from "../blocks/Services.astro";
+import Company from "../blocks/Company.astro";
+import Footer from "../blocks/Footer.astro";
 ---
 
 <!doctype html>
@@ -37,5 +38,6 @@ import Footer from "../components/Footer.astro";
             <Company />
         </main>
         <Footer />
+        <DebugGrid />
     </body>
 </html>

@@ -1,0 +1,150 @@
+<div class="calculation">
+    <label>
+        <input type="checkbox" checked role="switch" aria-controls="totals" />
+        Учесть перевозку буровой
+    </label>
+    <div id="totals" aria-live="polite">
+        <div class="row">
+            <div class="cost">
+                <span>Подрядчик А</span>
+                <strong>
+                    <span class="full">5,4</span>
+                    <span class="partial">4,8</span> млн ₽
+                </strong>
+            </div>
+            <div class="bar first"></div>
+            <p>
+                4 800 ₽ за метр{" "}
+                <span class="fee">+ 600 000 ₽ за перевозку</span>
+            </p>
+        </div>
+        <div class="row">
+            <div class="cost">
+                <span>Подрядчик Б</span>
+                <strong>5,2 млн ₽</strong>
+            </div>
+            <div class="bar second"></div>
+            <p>5 200 ₽ за метр, перевозка включена</p>
+        </div>
+        <p class="result full">
+            С учётом перевозки у подрядчика Б дешевле на 200 000 ₽.
+        </p>
+        <p class="result partial">
+            По ставке за метр у подрядчика А дешевле на 400 000 ₽.
+        </p>
+    </div>
+</div>
+<style>
+    .cost,
+    label {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-size: 1em;
+    }
+    label {
+        cursor: pointer;
+        margin-bottom: 1.8em;
+        width: fit-content;
+    }
+    input {
+        appearance: none;
+        border: 1px solid #ffffff50;
+        background: #77736b;
+        cursor: pointer;
+        width: 49px;
+        flex-shrink: 0;
+        height: 28px;
+        border-radius: 20px;
+        position: relative;
+        margin: 0;
+    }
+    input:checked {
+        background: var(--gold);
+    }
+    input:before {
+        content: "";
+        position: absolute;
+        inset: 3px auto auto 3px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--night);
+        transition: transform 0.35s;
+    }
+    input:checked:before {
+        transform: translateX(21px);
+    }
+    .cost {
+        justify-content: space-between;
+        font-size: 1.2em;
+        letter-spacing: var(--letter-spacing-tight);
+    }
+    strong {
+        font-variant-numeric: tabular-nums;
+        font-weight: 550;
+    }
+    .bar {
+        height: clamp(14px, 1.55vw, 38px);
+        background: var(--paper);
+        margin: 14px 0 10px;
+    }
+    .first {
+        position: relative;
+        background: linear-gradient(
+            90deg,
+            var(--paper) 88.8889%,
+            transparent 88.8889%
+        );
+    }
+    .first:after {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 88.8889%;
+        background: var(--gold);
+        transform-origin: left;
+        transition: transform 0.4s;
+    }
+    .second {
+        width: 96.2963%;
+    }
+    .row + .row {
+        margin-top: 32px;
+    }
+    .row p {
+        color: var(--muted-on-dark);
+        font-size: 0.9em;
+    }
+    .result {
+        margin-top: 1.75em;
+        color: var(--gold);
+        font-size: 1em;
+        min-height: 3em;
+        font-weight: 500;
+    }
+    .partial,
+    .calculation:has(input:not(:checked)) .full {
+        display: none;
+    }
+    .calculation:has(input:not(:checked)) .partial {
+        display: inline;
+    }
+    .calculation:has(input:not(:checked)) p.partial {
+        display: block;
+    }
+    .calculation:has(input:not(:checked)) .fee {
+        opacity: 0.55;
+        text-decoration: line-through;
+    }
+    .calculation:has(input:not(:checked)) .first:after {
+        transform: scaleX(0);
+    }
+    @media (max-width: 540px) {
+        .cost {
+            font-size: 1.04em;
+        }
+        label {
+            gap: 10px;
+        }
+    }
+</style>

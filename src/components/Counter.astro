@@ -78,7 +78,7 @@ function preceding(digit: string) {
     }
     .unit {
         font-size: 0.56em;
-        letter-spacing: -0.035em;
+        letter-spacing: var(--letter-spacing-text);
     }
     .digit {
         display: inline-block;
@@ -141,10 +141,12 @@ function preceding(digit: string) {
             user-select: none;
         }
         @keyframes fade-steps {
-            0%, 40% {
+            0%,
+            40% {
                 opacity: 1;
             }
-            60%, 100% {
+            60%,
+            100% {
                 opacity: 0;
             }
         }

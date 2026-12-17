@@ -1,0 +1,66 @@
+---
+import Gallery from "../../components/Gallery.astro";
+import Arrow from "../../components/Arrow.astro";
+import { products } from "../../data/products";
+const product = products.find((p) => p.id === "aurumgpt")!;
+---
+
+<section id="workspace">
+    <div>
+        <h2>
+            Внутри
+            <br />
+            AurumGPT
+        </h2>
+        <p>
+            В одном чате можно выбрать языковую модель или профильного агента.
+            У каждого агента свои инструкции и источники данных. Юристу не нужно
+            каждый раз объяснять, какие пункты договора сверить с приложениями.
+        </p>
+        <p>
+            AurumGPT работает в закрытой сети предприятия. Документы и переписка
+            остаются внутри компании.
+        </p>
+        <a
+            class="link"
+            href="mailto:sales@aurumit-tech.ru?subject=Демо%20AurumGPT"
+        >
+            Запросить демо AurumGPT <Arrow />
+        </a>
+    </div>
+    <Gallery product={product} />
+</section>
+<style>
+    section {
+        padding: var(--space) var(--pad);
+        display: grid;
+        grid-template-columns: 35% 58%;
+        justify-content: space-between;
+        align-items: center;
+    }
+    h2 {
+        font: var(--typography-heading-xl);
+        letter-spacing: var(--typography-heading-xl_spacing);
+        margin-bottom: 0.6em;
+    }
+    p {
+        color: #ceccc6;
+        max-width: 27em;
+        margin-bottom: 1em;
+    }
+    .link {
+        margin-top: 1.4em;
+        color: var(--gold);
+    }
+    .link:hover {
+        color: var(--paper);
+    }
+    @media (max-width: 900px) {
+        section {
+            display: block;
+        }
+        .link {
+            margin: 1em 0 3em;
+        }
+    }
+</style>

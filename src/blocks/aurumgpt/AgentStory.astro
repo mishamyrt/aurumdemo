@@ -1,0 +1,239 @@
+---
+import PillLink from "../../components/PillLink.astro";
+import SourcePanel from "./SourcePanel.astro";
+---
+
+<div class="story" data-phase="core">
+    <div class="scenes">
+        <section class="intro" data-scene="core">
+            <div class="brand">
+                <img
+                    src={`${import.meta.env.BASE_URL}/images/product-logos/aurumgpt.svg`}
+                    alt=""
+                />
+                <strong>AurumGPT</strong>
+            </div>
+            <h1>
+                ИИ со знанием
+                <br />
+                <span>вашего дела</span>
+            </h1>
+            <p>
+                ИИ-агенты работают с документами и данными горного предприятия.
+                Геологу помогают найти нужные скважины, юристу — изменения
+                в договоре, руководителю — участки, где отстают от плана.
+            </p>
+            <PillLink href="#management" down>
+                Как работает агент
+            </PillLink>
+        </section>
+        <section id="management" data-scene="question">
+            <div class="eyebrow">Вопрос руководителя</div>
+            <h2>Где отстаём от плана?</h2>
+            <p>
+                До планёрки осталось несколько минут. Бурение идёт на двух
+                участках, каждый прислал свой отчёт. Руководителю нужно понять,
+                с какого участка начать разговор.
+            </p>
+            <p>Он выбирает агента для руководителей и задаёт вопрос в чате.</p>
+        </section>
+        <section id="search" data-scene="search">
+            <div class="eyebrow">Поиск по базе знаний</div>
+            <h2>Три документа на один вопрос</h2>
+            <p>
+                Агент находит в базе знаний план бурения и оба отчёта за ту же
+                неделю. С помощью RAG он передаёт модели только те фрагменты,
+                где указана проходка по участкам.
+            </p>
+            <p>
+                Руководителю не приходится искать файлы в папках и прикреплять
+                их к вопросу.
+            </p>
+        </section>
+        <section id="check" data-scene="check">
+            <div class="eyebrow">Сверка показателей</div>
+            <h2>Откуда взялись 80 метров?</h2>
+            <p>
+                За неделю выполнили 92% плана. Агент сверяет метраж по каждому
+                участку. Северный пробурил все 600 м. На Южном из 400 м прошли
+                только 320.
+            </p>
+        </section>
+        <section id="answer" data-scene="answer">
+            <div class="eyebrow">Ответ агента</div>
+            <h2>Ответ можно проверить</h2>
+            <p>
+                К планёрке ясно, где отстали и на сколько. Теперь у руководителя
+                есть конкретный вопрос к начальнику Южного участка — когда
+                бригада наверстает 80 метров?
+            </p>
+            <p>
+                Выберите число в ответе, чтобы увидеть исходные данные и расчёт.
+            </p>
+            <PillLink href="#agents" down>
+                Задачи по отделам
+            </PillLink>
+        </section>
+    </div>
+    <div class="visual">
+        <div class="stream" aria-hidden="true">
+            <canvas></canvas>
+        </div>
+        <SourcePanel />
+    </div>
+</div>
+
+<script>
+    import { mountStory } from "../../scripts/agent-story";
+    mountStory(document.querySelector<HTMLElement>(".story")!);
+</script>
+
+<style>
+    .story {
+        display: grid;
+        isolation: isolate;
+        position: relative;
+    }
+    .visual,
+    .scenes {
+        grid-area: 1/1;
+    }
+    .visual {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100svh;
+        pointer-events: none;
+        overflow: clip;
+    }
+    .stream {
+        view-transition-name: gpt-shape;
+        position: absolute;
+        width: 56%;
+        height: 88%;
+        top: 6%;
+        right: 0;
+        mask-image: linear-gradient(
+            transparent,
+            black 8%,
+            black 92%,
+            transparent
+        );
+    }
+    canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+    .scenes {
+        padding: 0 var(--pad);
+    }
+    section {
+        min-height: 82svh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        width: 45%;
+        padding: var(--header-clearance) 0;
+        scroll-margin-top: 9svh;
+    }
+    section + section {
+        border-top: 1px solid #ffffff26;
+    }
+    .intro {
+        min-height: 100svh;
+        padding: clamp(116px, 9vw, 186px) 0 clamp(96px, 9vw, 180px);
+        width: 60%;
+    }
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.45em;
+        margin-bottom: clamp(32px, 5vh, 80px);
+    }
+    .brand strong {
+        font-weight: inherit;
+        view-transition-name: gpt-name;
+    }
+    .brand img {
+        width: 1.28em;
+        view-transition-name: gpt-mark;
+    }
+    h1 {
+        --typography-display_base: clamp(48px, min(6.15vw, 10.6vh), 150px);
+    }
+    span,
+    .eyebrow {
+        color: var(--gold);
+    }
+    .intro p {
+        max-width: min(25em, 40vw);
+        margin: clamp(26px, 4vh, 60px) 0;
+    }
+    h2 {
+        max-width: 13em;
+    }
+    p {
+        color: #c6c4bd;
+        max-width: 26em;
+    }
+    p + p {
+        margin-top: 1em;
+    }
+    #answer p:last-of-type {
+        margin-bottom: 1.6em;
+    }
+    @media (min-width: 801px) {
+        #answer {
+            min-height: 100svh;
+            scroll-margin-top: 0;
+        }
+    }
+    @media (max-width: 800px) {
+        .story {
+            --figure: clamp(245px, 38svh, 405px);
+            --top: 68px;
+        }
+        .visual {
+            height: calc(var(--figure) + var(--top));
+            background: var(--night);
+            box-shadow: 0 12px 20px var(--night);
+        }
+        .stream {
+            inset: var(--top) 0 auto;
+            width: 100%;
+            height: var(--figure);
+        }
+        .scenes {
+            padding-top: calc(var(--figure) + var(--top));
+        }
+        section,
+        .intro {
+            min-height: calc(100svh - var(--figure) - var(--top));
+            width: 100%;
+            padding: 32px 0 54px;
+            scroll-margin-top: calc(var(--figure) + var(--top));
+        }
+        .brand {
+            margin-bottom: 20px;
+        }
+        .intro p {
+            max-width: 27em;
+            margin: 22px 0;
+        }
+        h1 {
+            --typography-display_base: min(10.3vw, 65px);
+        }
+    }
+    @media (max-height: 490px) and (max-width: 800px) {
+        .story {
+            --figure: 46svh;
+            --top: 0px;
+        }
+        .intro,
+        section {
+            padding-block: 24px;
+        }
+    }
+</style>

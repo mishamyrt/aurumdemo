@@ -2,17 +2,18 @@
 import { Font } from "astro:assets";
 import "../styles/global.css";
 import "../styles/geoportal.css";
+import DebugGrid from "../components/DebugGrid.astro";
 import PageLoad from "../components/PageLoad.astro";
-import Footer from "../components/Footer.astro";
-import Header from "../components/Header.astro";
-import Intro from "../components/geoportal/Intro.astro";
-import Layers from "../components/geoportal/Layers.astro";
-import Grid from "../components/geoportal/Grid.astro";
-import Journal from "../components/geoportal/Journal.astro";
-import Cut from "../components/geoportal/Cut.astro";
-import Reserves from "../components/geoportal/Reserves.astro";
-import Management from "../components/geoportal/Management.astro";
-import Workspace from "../components/geoportal/Workspace.astro";
+import Footer from "../blocks/Footer.astro";
+import Header from "../blocks/Header.astro";
+import Intro from "../blocks/geoportal/Intro.astro";
+import Layers from "../blocks/geoportal/Layers.astro";
+import Grid from "../blocks/geoportal/Grid.astro";
+import Journal from "../blocks/geoportal/Journal.astro";
+import Cut from "../blocks/geoportal/Cut.astro";
+import Reserves from "../blocks/geoportal/Reserves.astro";
+import Management from "../blocks/geoportal/Management.astro";
+import Workspace from "../blocks/geoportal/Workspace.astro";
 ---
 
 <!doctype html>
@@ -48,6 +49,7 @@ import Workspace from "../components/geoportal/Workspace.astro";
             <Workspace />
         </main>
         <Footer />
+        <DebugGrid />
     </body>
 </html>
 <script>

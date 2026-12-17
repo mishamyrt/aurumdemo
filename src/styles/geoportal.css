@@ -39,9 +39,6 @@
 .brand {
   display: flex;
   align-items: center;
-  font-size: clamp(22px, 2vw, 45px);
-  letter-spacing: -0.045em;
-  font-weight: 500;
   gap: 0.45em;
 }
 .brand img {
@@ -54,10 +51,7 @@
 #intro h1 {
   position: relative;
   z-index: 1;
-  font-size: 5.54vw;
-  font-weight: 440;
-  line-height: 0.97;
-  letter-spacing: -0.042em;
+  --typography-display_base: 5.54vw;
   margin: 0.48em 0 0.45em;
   pointer-events: none;
 }
@@ -165,8 +159,8 @@
 .geo-story figcaption {
   text-align: center;
   text-wrap: balance;
-  font-size: clamp(13px, 1vw, 22px);
-  letter-spacing: -0.015em;
+  font: var(--typography-caption);
+  letter-spacing: var(--typography-caption_spacing);
   color: var(--dim);
   margin-top: -1em;
 }
@@ -174,30 +168,18 @@
   display: none;
 }
 .eyebrow {
-  font-size: clamp(14px, 1.15vw, 24px);
   color: var(--dim);
-  letter-spacing: -0.02em;
-}
-.geo-story h2,
-#workspace h2 {
-  font-size: clamp(42px, 4.35vw, 116px);
-  letter-spacing: -0.052em;
-  line-height: 1.02;
-  text-wrap: balance;
-}
-.geo-story h2 {
-  margin: 0.3em 0 0.4em;
 }
 .geo-story .copy p {
   color: var(--dim);
   max-width: 26em;
 }
 .geo-story .tools {
-  font-size: clamp(14px, 1.1vw, 24px);
+  font: var(--typography-caption);
+  letter-spacing: var(--typography-caption_spacing);
   margin-top: 2em;
   max-width: 30em;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.017em;
   color: var(--ink);
 }
 .geo-story .tools > div {
@@ -247,7 +229,7 @@
 }
 .geo-story .result {
   font-size: 1.36em;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--letter-spacing-tight);
   color: var(--olive);
 }
 .geo-story dl {
@@ -265,7 +247,7 @@
 #reserves dl div:last-child {
   font-size: 1.28em;
   color: var(--olive);
-  letter-spacing: -0.04em;
+  letter-spacing: var(--letter-spacing-tighter);
 }
 .geo-story .link {
   color: var(--olive);
@@ -283,9 +265,8 @@
   margin-bottom: -0.8em;
 }
 .site-heading h3 {
-  font-size: 1.42em;
-  font-weight: 500;
-  letter-spacing: -0.04em;
+  font: var(--typography-panel-heading);
+  letter-spacing: var(--typography-panel-heading_spacing);
 }
 .site-heading .reset-site:not([hidden]) {
   display: inline-flex;
@@ -360,10 +341,10 @@
   gap: 0.65em;
   padding: 0.62em 0.9em;
   border-radius: 0.72em;
-  font-size: clamp(12px, 1.14vw, 23px);
+  font-size: var(--typography-text-s_base);
+  letter-spacing: var(--typography-text-s_spacing);
   font-weight: 500;
   line-height: 1.1;
-  letter-spacing: -0.02em;
   background: var(--tag);
   color: var(--tag-text, var(--paper));
   box-shadow: 0 3px 14px #23180021;
@@ -481,15 +462,12 @@
     padding: 118px max(var(--pad), 50% - 295px) 50px;
   }
   #intro h1 {
-    font-size: min(11.25vw, 74px);
+    --typography-display_base: min(11.25vw, 74px);
   }
   .geo-story .copy p,
   #intro p {
     max-width: 100%;
     margin-bottom: 0;
-  }
-  .geo-story h2 {
-    font-size: clamp(36px, 8.7vw, 56px);
   }
   .geo-story .tools {
     margin: 1em 0 0;
