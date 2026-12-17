@@ -10,7 +10,7 @@ interface Props {
 const { product, href } = Astro.props;
 ---
 
-<article id="geoportal" aria-labelledby="geo-title">
+<article class="model-cover" id="geoportal" aria-labelledby="geo-title">
     <div class="copy">
         <h2 class="brand" id="geo-title">
             <img
@@ -61,7 +61,6 @@ const { product, href } = Astro.props;
     }
     h3 {
         --typography-display_base: min(4.5vw, 112px);
-        margin: 0.65em 0 0.45em;
     }
     h3 span,
     .link {
@@ -72,9 +71,6 @@ const { product, href } = Astro.props;
         max-width: 24em;
         margin-bottom: clamp(24px, 2.2vw, 52px);
     }
-    .link {
-        margin-top: clamp(28px, 2.65vw, 60px);
-    }
     .link:after {
         content: "";
         position: absolute;
@@ -83,25 +79,16 @@ const { product, href } = Astro.props;
     @media (max-width: 900px) {
         article {
             grid-template-columns: 100%;
-            gap: 32px;
             padding-block: 48px;
-        }
-        .copy {
-            display: contents;
         }
         h3 {
             --typography-display_base: min(10.5vw, 76px);
-            margin: -10px 0 -12px;
         }
         p {
             max-width: 32em;
             margin: 0;
         }
-        .link {
-            order: 1;
-            justify-self: start;
-            margin-top: 0;
-        }
+        .link,
         .copy :global(.facts) {
             order: 1;
         }

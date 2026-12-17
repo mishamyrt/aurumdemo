@@ -12,15 +12,15 @@ const turns = [
         highlight: "Отставание — 80 м.",
     },
     {
-        question: "На каком участке отстаём?",
-        answer: "На Северном прошли все 600 м по плану. На Южном пробурили 320 м из 400 м.",
+        question: "На каком участке отстаём?",
+        answer: "На Северном прошли все 600 м по плану. На Южном пробурили 320 м из 400 м.",
         highlight: "Все 80 м отставания приходятся на Южный.",
     },
     {
         question: "Подготовь сводку к планёрке",
         answer: "За неделю прошли 920 м из 1 000 м. Северный выполнил план, Южный отстал на 80 м.",
         highlight:
-            "На планёрке стоит уточнить, когда Южный наверстает отставание.",
+            "На планёрке стоит уточнить, когда Южный наверстает отставание.",
     },
 ];
 ---
@@ -122,7 +122,6 @@ const turns = [
         display: grid;
         grid-template-columns: 47% 47%;
         justify-content: space-between;
-        align-items: center;
         padding: var(--space-y) var(--pad);
         background: var(--night);
         color: var(--paper);
@@ -146,7 +145,6 @@ const turns = [
     }
     h3 {
         --typography-display_base: min(3.8vw, 100px);
-        margin: 0.62em 0 0.4em;
     }
     h3 span,
     .link,
@@ -167,10 +165,9 @@ const turns = [
         inset: 0;
     }
     .demo {
+        grid-row: 1 / -1;
         position: relative;
-        align-self: stretch;
         display: grid;
-        align-items: center;
         pointer-events: none;
     }
     .stream {
@@ -190,6 +187,8 @@ const turns = [
         height: 100%;
     }
     .chat {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
         pointer-events: auto;
         background: #1a1a19;
         border: 1px solid #ffe4ab38;
@@ -288,14 +287,10 @@ const turns = [
         article {
             padding-block: 46px 52px;
             grid-template-columns: 100%;
-            gap: 36px;
-        }
-        .copy {
-            display: contents;
+            --product-gap: 36px;
         }
         h3 {
             --typography-display_base: min(8vw, 74px);
-            margin: -12px 0 -16px;
         }
         .copy p {
             max-width: 32em;
@@ -303,10 +298,10 @@ const turns = [
         }
         .link {
             order: 3;
-            justify-self: start;
             margin: 0;
         }
         .demo {
+            grid-row: auto;
             --space-y: clamp(52px, 10vw, 86px);
             margin-block: calc(var(--space-y) - 30px);
             max-width: 560px;

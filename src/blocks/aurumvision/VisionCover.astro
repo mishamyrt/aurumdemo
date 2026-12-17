@@ -9,7 +9,7 @@ interface Props {
 const { product } = Astro.props;
 ---
 
-<article id="aurumvision" aria-labelledby="vision-title">
+<article class="model-cover" id="aurumvision" aria-labelledby="vision-title">
     <div class="copy">
         <h2 class="brand" id="vision-title">
             <img
@@ -47,7 +47,7 @@ const { product } = Astro.props;
         border-top: 1px solid #14121038;
     }
     .copy {
-        grid-area: 1 / 2;
+        grid-column: 2;
     }
     h2 {
         display: flex;
@@ -63,7 +63,6 @@ const { product } = Astro.props;
     }
     h3 {
         --typography-display_base: min(3.66vw, 94px);
-        margin: 0.6em 0 0.4em;
     }
     h3 span,
     .link {
@@ -74,9 +73,6 @@ const { product } = Astro.props;
         max-width: 24em;
         margin-bottom: clamp(24px, 2.2vw, 52px);
     }
-    .link {
-        margin-top: clamp(28px, 2.65vw, 60px);
-    }
     .link:after {
         content: "";
         position: absolute;
@@ -85,15 +81,10 @@ const { product } = Astro.props;
     @media (max-width: 900px) {
         article {
             grid-template-columns: 100%;
-            gap: 32px;
             padding-block: 48px;
-        }
-        .copy {
-            display: contents;
         }
         h3 {
             --typography-display_base: min(9.2vw, 68px);
-            margin: -10px 0 -12px;
         }
         p {
             max-width: 32em;
@@ -102,10 +93,6 @@ const { product } = Astro.props;
         .link,
         .copy :global(.facts) {
             order: 1;
-        }
-        .link {
-            justify-self: start;
-            margin-top: 0;
         }
     }
 </style>

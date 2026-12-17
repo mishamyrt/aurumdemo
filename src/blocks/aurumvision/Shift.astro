@@ -135,15 +135,21 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
             </svg>
         </button>
         <span class="note">
-            {["Промприбор № 17", "Две камеры, одна подача", "Выберите технику"].map((text, i) => (
+            {[
+                "Промприбор № 17",
+                "Две камеры, одна подача",
+                "Выберите технику",
+            ].map((text, i) => (
                 <span aria-hidden={i !== 0}>{text}</span>
             ))}
         </span>
         <button class="next" type="button">
             <span>
-                {["Как считают подачи", "Объём за смену", "Смотреть снова"].map((text, i) => (
-                    <span aria-hidden={i !== 0}>{text}</span>
-                ))}
+                {["Как считают подачи", "Объём за смену", "Смотреть снова"].map(
+                    (text, i) => (
+                        <span aria-hidden={i !== 0}>{text}</span>
+                    ),
+                )}
             </span>
             <svg
                 width="19"
@@ -160,7 +166,9 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
             </svg>
         </button>
     </figcaption>
-    <div class="video-error" role="status" hidden>Видео не загрузилось. Нажмите ▶ ещё раз.</div>
+    <div class="video-error" role="status" hidden>
+        Видео не загрузилось. Нажмите ▶ ещё раз.
+    </div>
 </figure>
 <script>
     import { mountShift } from "../../scripts/vision-shift";
@@ -196,7 +204,9 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
     .stages button {
         min-height: 44px;
         white-space: nowrap;
-        transition: var(--color-transition), font-weight 0.3s;
+        transition:
+            var(--color-transition),
+            font-weight 0.3s;
     }
     .stages button + button {
         flex: 1 0 auto;
@@ -248,15 +258,24 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
     }
     .scene > div[hidden] {
         opacity: 0;
-        transition: opacity 0.38s ease-in-out, transform 0.38s ease-in, display 0.38s allow-discrete;
+        transition:
+            opacity 0.38s ease-in-out,
+            transform 0.38s ease-in,
+            display 0.38s allow-discrete;
         transform: scale(0.98);
         pointer-events: none;
     }
     .report .row {
-        transition: opacity 0.4s, transform 0.5s ease-out;
+        transition:
+            opacity 0.4s,
+            transform 0.5s ease-out;
     }
-    .report .row + .row { transition-delay: 0.12s; }
-    .report .row:last-child { transition-delay: 0.18s; }
+    .report .row + .row {
+        transition-delay: 0.12s;
+    }
+    .report .row:last-child {
+        transition-delay: 0.18s;
+    }
     @starting-style {
         .scene > div:not([hidden]) {
             opacity: 0;
@@ -377,7 +396,7 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
     }
     .report {
         position: absolute;
-        inset: 4% 5%;
+        inset: 1% 5% 4% 5%;
         font-size: clamp(12px, 2.6cqw, 32px);
         font-variant-numeric: tabular-nums;
         grid-template-rows: 34% 12% repeat(3, 1fr);
@@ -480,7 +499,10 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
     .play {
         position: absolute;
         left: 0;
-        transition: var(--color-transition), opacity 0.18s, display 0.18s allow-discrete;
+        transition:
+            var(--color-transition),
+            opacity 0.18s,
+            display 0.18s allow-discrete;
     }
     .play[hidden] {
         opacity: 0;
@@ -560,15 +582,15 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
         outline-offset: 3px;
     }
     @media (max-width: 900px) {
-        figure {
-            max-width: 660px;
-        }
-    }
-    @media (max-width: 600px) {
         .stages,
         figcaption {
             margin-inline: 0;
         }
+        .report {
+            inset-inline: 0;
+        }
+    }
+    @media (max-width: 600px) {
         .scene {
             margin-inline: -4vw;
         }
@@ -587,7 +609,7 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
             display: none;
         }
         .report {
-            inset: 2% 4% 3%;
+            inset: 2% 4vw 3%;
         }
         .row {
             font-size: 1em;
