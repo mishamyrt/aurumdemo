@@ -223,11 +223,11 @@ const { product } = Astro.props;
     .controls {
         justify-content: space-between;
         gap: 12px;
-        margin-top: 14px;
-        min-height: 56px;
+        margin-top: calc(2 * var(--layout-grid-base));
+        min-height: calc(6 * var(--layout-grid-base));
     }
     .description {
-        gap: 1.5vw;
+        gap: round(1.5vw, var(--layout-grid-base));
         font: var(--typography-caption);
         letter-spacing: var(--typography-caption_spacing);
     }
@@ -346,7 +346,7 @@ const { product } = Astro.props;
             display: grid;
             grid-template-columns: 1fr auto;
             gap: 4px;
-            margin-top: 8px;
+            margin-top: var(--layout-grid-base);
         }
         .arrows {
             grid-area: 1 / 2;

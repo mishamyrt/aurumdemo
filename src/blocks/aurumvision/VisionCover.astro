@@ -43,16 +43,11 @@ const { product } = Astro.props;
         justify-content: space-between;
         align-items: center;
         margin-inline: var(--pad);
-        padding-block: clamp(72px, 7.5vw, 170px);
-        border-top: 1px solid #14121038;
+        padding-block: round(clamp(72px, 7.5vw, 170px), var(--layout-grid-base));
+        box-shadow: inset 0 1px #14121038;
     }
     .copy {
         grid-column: 2;
-    }
-    h2 {
-        display: flex;
-        align-items: center;
-        gap: 0.45em;
     }
     h2 span {
         view-transition-name: vision-name;
@@ -61,9 +56,6 @@ const { product } = Astro.props;
         view-transition-name: vision-mark;
         width: 1.28em;
     }
-    h3 {
-        --typography-display_base: min(3.66vw, 94px);
-    }
     h3 span,
     .link {
         color: var(--ochre);
@@ -71,17 +63,26 @@ const { product } = Astro.props;
     p {
         color: #45433f;
         max-width: 24em;
-        margin-bottom: clamp(24px, 2.2vw, 52px);
     }
     .link:after {
         content: "";
         position: absolute;
         inset: 0;
     }
+    @media (width > 900px) {
+        article {
+            --vision-title-size: round(down, min(3.66vw, 94px), var(--heading-step));
+            --vision-title-line: round(var(--vision-title-size), var(--layout-grid-base));
+        }
+        h3 {
+            font-size: var(--vision-title-size);
+            line-height: var(--vision-title-line);
+        }
+    }
     @media (max-width: 900px) {
         article {
             grid-template-columns: 100%;
-            padding-block: 48px;
+            padding-block: calc(6 * var(--layout-grid-base));
         }
         h3 {
             --typography-display_base: min(9.2vw, 68px);

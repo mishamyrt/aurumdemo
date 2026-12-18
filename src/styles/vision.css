@@ -14,7 +14,7 @@
   padding-top: max(var(--space), var(--header-clearance));
 }
 .chapter ~ .chapter {
-  border-top: 1px solid #14121038;
+  box-shadow: inset 0 1px #14121038;
 }
 .chapter.reverse {
   grid-template-columns: 56% 37%;
@@ -30,7 +30,7 @@
   color: #484640;
 }
 .chapter p + p {
-  margin-top: 1em;
+  margin-top: calc(2 * var(--layout-grid-base));
 }
 .screen {
   --stroke: #ffffff20;
@@ -96,7 +96,7 @@
   .chapter,
   .chapter.reverse {
     grid-template-columns: 100%;
-    gap: 34px;
+    gap: calc(4 * var(--layout-grid-base));
   }
   .chapter.reverse .text {
     grid-area: auto;

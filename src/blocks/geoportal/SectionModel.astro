@@ -93,7 +93,7 @@ import Loader from "../../components/Loader.astro";
         font-weight: 480;
     }
     .stages button {
-        min-height: 44px;
+        min-height: calc(5 * var(--layout-grid-base));
         letter-spacing: inherit;
     }
     .stages button + button {
@@ -122,7 +122,7 @@ import Loader from "../../components/Loader.astro";
     canvas {
         display: block;
         width: 100%;
-        height: auto;
+        height: round(100cqw * 556 / 800, var(--layout-grid-base));
     }
     .wells button {
         position: absolute;
@@ -213,7 +213,7 @@ import Loader from "../../components/Loader.astro";
     }
     figcaption {
         justify-content: flex-end;
-        margin-top: 0.5em;
+        margin-top: round(0.5em, var(--layout-grid-base));
         font-weight: 500;
     }
     .next {
@@ -226,7 +226,7 @@ import Loader from "../../components/Loader.astro";
         background: var(--olive);
         color: #fff;
         letter-spacing: inherit;
-        min-height: max(42px, 2.85em);
+        min-height: calc(5 * var(--layout-grid-base));
         padding: 0 1.15em 0 1.32em;
     }
     .next:hover {

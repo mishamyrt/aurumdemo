@@ -21,7 +21,7 @@ import VisionCover from "./aurumvision/VisionCover.astro";
 </section>
 <style>
     section {
-        --product-gap: 32px;
+        --product-gap: calc(4 * var(--layout-grid-base));
         --product-link-hover: #d83216;
         display: flow-root;
         background: var(--paper);
@@ -34,6 +34,10 @@ import VisionCover from "./aurumvision/VisionCover.astro";
         justify-self: start;
     }
     @media (width > 900px) {
+        section {
+            --product-heading-spacing: calc(2 * var(--layout-grid-base))
+                calc(3 * var(--layout-grid-base));
+        }
         /* Only the facts row grows. The final row is reserved for video errors. */
         section :global(article) {
             grid-template-rows: auto [visual] auto auto 1fr [actions] auto auto;
@@ -45,19 +49,18 @@ import VisionCover from "./aurumvision/VisionCover.astro";
             align-self: stretch;
             align-items: center;
         }
-        section :global(.copy > .brand) {
-            min-height: max(44px, 1.36em);
+        section :global(.copy > p) {
+            margin-bottom: round(clamp(24px, 2.2vw, 52px), var(--layout-grid-base));
         }
         section :global(.copy > h3) {
-            margin-block: calc(2 * var(--layout-grid-base))
-                calc(3 * var(--layout-grid-base));
+            margin-block: var(--product-heading-spacing);
         }
         section :global(.model-cover :is(.model, .scene)) {
             grid-row: visual / actions;
             width: 100%;
         }
         section :global(.model-cover .facts) {
-            padding-bottom: clamp(18px, 1.8vw, 42px);
+            padding-bottom: round(clamp(18px, 1.8vw, 42px), var(--layout-grid-base));
         }
         section :global(.model-cover figcaption) {
             margin-top: 0;
@@ -71,8 +74,7 @@ import VisionCover from "./aurumvision/VisionCover.astro";
             display: contents;
         }
         section :global(.copy > h3) {
-            margin-block: calc(22px - var(--product-gap))
-                calc(20px - var(--product-gap));
+            margin-block: calc(2 * var(--layout-grid-base) - var(--product-gap));
         }
     }
     @media (max-width: 950px) {

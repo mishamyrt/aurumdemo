@@ -6,50 +6,78 @@
   --letter-spacing-tighter: -0.04em;
   --letter-spacing-tightest: -0.06em;
 
-  --typography-caption_base: clamp(14px, 1.05vw, 22px);
-  --typography-caption: 400 var(--typography-caption_base) / 1.3 var(--typography-family);
+  /* Golos Text has a 530-unit x-height per 1000 units per em. */
+  --type-unit: calc(var(--layout-grid-base) / 0.53);
+  --heading-step: calc(var(--type-unit) / 2);
+
+  --typography-caption_base: calc(0.8 * var(--type-unit));
+  /* Two rows at caption size, proportional when inherited inside a diagram. */
+  --typography-caption: 400 var(--typography-caption_base) / 1.325
+    var(--typography-family);
   --typography-caption_spacing: var(--letter-spacing-text);
 
-  --typography-text-s_base: clamp(14px, 1.15vw, 24px);
-  --typography-text-s: 400 var(--typography-text-s_base) / 1.4 var(--typography-family);
+  --typography-text-s_base: calc(0.875 * var(--type-unit));
+  --typography-text-s: 400 var(--typography-text-s_base) / calc(2 * var(--layout-grid-base))
+    var(--typography-family);
   --typography-text-s_spacing: -0.012em;
 
-  --typography-text-m_base: clamp(16px, 1.3vw, 24px);
-  --typography-text-m: 400 var(--typography-text-m_base) / 1.45 var(--typography-family);
+  --typography-text-m_base: var(--type-unit);
+  --typography-text-m: 400 var(--typography-text-m_base) / calc(3 * var(--layout-grid-base))
+    var(--typography-family);
   --typography-text-m_spacing: var(--letter-spacing-text);
 
-  --typography-label_base: clamp(15px, 1.2vw, 26px);
-  --typography-label: 400 var(--typography-label_base) / 1.2 var(--typography-family);
+  --typography-label_base: calc(0.95 * var(--type-unit));
+  --typography-label: 400 var(--typography-label_base) / calc(2 * var(--layout-grid-base))
+    var(--typography-family);
   --typography-label_spacing: var(--letter-spacing-tight);
 
   --typography-panel-heading_base: 1.36em;
   --typography-panel-heading: 550 var(--typography-panel-heading_base) / 1.15 var(--typography-family);
   --typography-panel-heading_spacing: var(--letter-spacing-tight);
 
-  /* Keep mobile sizes through 800px, then scale to the 1440px layout. */
-  --heading-step: calc((100vw - 800px) / (1440 - 800));
-
-  --typography-heading-s_base: clamp(22px, 22px + 6 * var(--heading-step), 45px);
-  --typography-heading-s: 500 var(--typography-heading-s_base) / 1.1 var(--typography-family);
+  --typography-heading-s_base: calc(3 * var(--heading-step));
+  --typography-heading-s: 500 var(--typography-heading-s_base) / calc(3 * var(--layout-grid-base))
+    var(--typography-family);
   --typography-heading-s_spacing: var(--letter-spacing-tight);
 
-  --typography-heading-m_base: clamp(28px, 28px + 16 * var(--heading-step), 78px);
-  --typography-heading-m: 460 var(--typography-heading-m_base) / 1.06 var(--typography-family);
+  --typography-heading-m_base: round(clamp(4 * var(--heading-step), 3vw, 78px), var(--heading-step));
+  --typography-heading-m: 460 var(--typography-heading-m_base) / round(1.06em, var(--layout-grid-base))
+    var(--typography-family);
   --typography-heading-m_spacing: -0.035em;
 
-  --typography-heading-l_base: clamp(36px, 36px + 24 * var(--heading-step), 116px);
-  --typography-heading-l: 440 var(--typography-heading-l_base) / 1.02 var(--typography-family);
-  --typography-heading-l_spacing: var(--letter-spacing-tighter);
+  --typography-heading-l_base: round(clamp(5 * var(--heading-step), 4.15vw, 116px), var(--heading-step));
+  --typography-heading-l: 480 var(--typography-heading-l_base) / round(1.02em, var(--layout-grid-base))
+    var(--typography-family);
+  --typography-heading-l_spacing: var(--letter-spacing-tight);
 
-  --typography-heading-xl_base: clamp(44px, 44px + 36 * var(--heading-step), 138px);
-  --typography-heading-xl: 440 var(--typography-heading-xl_base) / 1 var(--typography-family);
+  --typography-heading-xl_base: round(clamp(6 * var(--heading-step), 5.55vw, 138px), var(--heading-step));
+  --typography-heading-xl: 440 var(--typography-heading-xl_base) / round(1em, var(--layout-grid-base))
+    var(--typography-family);
   --typography-heading-xl_spacing: -0.045em;
+}
+
+/* Start the lowercase letters on a grid line and preserve the full line box. */
+@supports (text-box: trim-both ex alphabetic) {
+  :where(h1, h2:not(.brand), h3, p, .eyebrow):not(
+    :where(.screen *, .chat *, .flow *, .tools *, .example *, .info *)
+  ) {
+    --leading: round((1lh - 1ex) / 2, var(--layout-grid-base));
+    text-box: trim-both ex alphabetic;
+    padding-block: var(--leading) calc(1lh - 1ex - var(--leading));
+  }
+
+  .brand > :is(span, strong) {
+    text-box: trim-both ex alphabetic;
+    padding-top: calc(0.5 * var(--layout-grid-base));
+  }
 }
 
 h1,
 .display {
   /* Each cover sets its own size to fit the artwork and line breaks. */
-  font: 480 var(--typography-display_base, var(--typography-heading-xl_base)) / 0.97 var(--typography-family);
+  --limit: var(--typography-display_base, var(--typography-heading-xl_base));
+  font: 480 round(down, var(--limit), var(--heading-step)) / round(1em, var(--layout-grid-base))
+    var(--typography-family);
   letter-spacing: -0.017em;
 }
 
@@ -64,6 +92,10 @@ h3 {
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: var(--layout-grid-base);
+  min-height: calc(5 * var(--layout-grid-base));
   font: var(--typography-heading-s);
   letter-spacing: var(--typography-heading-s_spacing);
 }
@@ -74,7 +106,7 @@ h3 {
 }
 
 .eyebrow + h2 {
-  margin: 0.3em 0 0.4em;
+  margin-block: calc(2 * var(--layout-grid-base));
   text-wrap: balance;
 }
 

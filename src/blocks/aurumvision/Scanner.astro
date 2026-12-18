@@ -111,9 +111,9 @@ import Loader from "../../components/Loader.astro";
         display: grid;
         grid-template-columns: 45% 55%;
         align-items: center;
-        min-height: min(100svh, 70vw);
-        padding: clamp(116px, 10.6vw, 250px) var(--pad)
-            clamp(68px, 6.6vw, 160px);
+        min-height: round(min(100svh, 70vw), var(--layout-grid-base));
+        padding: round(clamp(116px, 10.6vw, 250px), var(--layout-grid-base)) var(--pad)
+            round(clamp(68px, 6.6vw, 160px), var(--layout-grid-base));
         overflow: clip;
         isolation: isolate;
         background: var(--night);
@@ -121,11 +121,6 @@ import Loader from "../../components/Loader.astro";
     .intro {
         position: relative;
         z-index: 1;
-    }
-    .brand {
-        display: flex;
-        align-items: center;
-        gap: 0.45em;
     }
     .brand img {
         width: 1.28em;
@@ -136,7 +131,7 @@ import Loader from "../../components/Loader.astro";
     }
     h1 {
         --typography-display_base: min(6.5vw, 150px);
-        margin: 0.45em 0 0.42em;
+        margin-block: round(0.45em, var(--layout-grid-base));
     }
     h1 span {
         color: var(--gold);
@@ -145,7 +140,7 @@ import Loader from "../../components/Loader.astro";
     p {
         max-width: 23em;
         color: #d4d1c9;
-        margin-bottom: 2em;
+        margin-bottom: calc(4 * var(--layout-grid-base));
     }
     figure {
         position: relative;
@@ -255,7 +250,7 @@ import Loader from "../../components/Loader.astro";
     }
     figcaption {
         position: relative;
-        margin: 1.6em 0 0 1%;
+        margin: round(1.6em, var(--layout-grid-base)) 0 0 1%;
         font: var(--typography-label);
         letter-spacing: var(--typography-label_spacing);
     }
@@ -293,7 +288,7 @@ import Loader from "../../components/Loader.astro";
         transform: rotate(180deg);
     }
     button svg {
-        width: 1.35em;
+        width: round(1.35em, var(--layout-grid-base));
     }
     @media (max-width: 1100px) {
         p {
@@ -310,15 +305,15 @@ import Loader from "../../components/Loader.astro";
     @media (max-width: 800px) {
         section {
             grid-template-columns: 100%;
-            padding-top: 105px;
-            gap: 46px;
+            padding-top: calc(12 * var(--layout-grid-base));
+            gap: calc(6 * var(--layout-grid-base));
         }
         h1 {
             --typography-display_base: min(14vw, 76px);
         }
         p {
             max-width: 29em;
-            margin-bottom: 1.35em;
+            margin-bottom: round(1.35em, var(--layout-grid-base));
         }
         figure {
             width: 100%;
@@ -326,7 +321,7 @@ import Loader from "../../components/Loader.astro";
             justify-self: center;
         }
         figcaption {
-            margin-top: 20px;
+            margin-top: calc(2 * var(--layout-grid-base));
         }
     }
 </style>

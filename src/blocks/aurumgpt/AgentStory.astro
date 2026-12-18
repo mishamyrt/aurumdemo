@@ -129,7 +129,7 @@ import SourcePanel from "./SourcePanel.astro";
         padding: 0 var(--pad);
     }
     section {
-        min-height: 82svh;
+        min-height: round(82svh, var(--layout-grid-base));
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -139,18 +139,15 @@ import SourcePanel from "./SourcePanel.astro";
         scroll-margin-top: 9svh;
     }
     section + section {
-        border-top: 1px solid #ffffff26;
+        box-shadow: inset 0 1px #ffffff26;
     }
     .intro {
-        min-height: 100svh;
-        padding: clamp(116px, 9vw, 186px) 0 clamp(96px, 9vw, 180px);
+        min-height: round(100svh, var(--layout-grid-base));
+        padding: round(clamp(116px, 9vw, 186px), var(--layout-grid-base)) 0 round(clamp(96px, 9vw, 180px), var(--layout-grid-base));
         width: 60%;
     }
     .brand {
-        display: flex;
-        align-items: center;
-        gap: 0.45em;
-        margin-bottom: clamp(32px, 5vh, 80px);
+        margin-bottom: round(clamp(32px, 5vh, 80px), var(--layout-grid-base));
     }
     .brand strong {
         font-weight: inherit;
@@ -169,7 +166,7 @@ import SourcePanel from "./SourcePanel.astro";
     }
     .intro p {
         max-width: min(25em, 40vw);
-        margin: clamp(26px, 4vh, 60px) 0;
+        margin: round(clamp(26px, 4vh, 60px), var(--layout-grid-base)) 0;
     }
     h2 {
         max-width: 13em;
@@ -179,20 +176,20 @@ import SourcePanel from "./SourcePanel.astro";
         max-width: 26em;
     }
     p + p {
-        margin-top: 1em;
+        margin-top: calc(2 * var(--layout-grid-base));
     }
     #answer p:last-of-type {
-        margin-bottom: 1.6em;
+        margin-bottom: round(1.6em, var(--layout-grid-base));
     }
     @media (min-width: 801px) {
         #answer {
-            min-height: 100svh;
+            min-height: round(100svh, var(--layout-grid-base));
             scroll-margin-top: 0;
         }
     }
     @media (max-width: 800px) {
         .story {
-            --figure: clamp(245px, 38svh, 405px);
+            --figure: round(clamp(245px, 38svh, 405px), var(--layout-grid-base));
             --top: 68px;
         }
         .visual {
@@ -210,17 +207,17 @@ import SourcePanel from "./SourcePanel.astro";
         }
         section,
         .intro {
-            min-height: calc(100svh - var(--figure) - var(--top));
+            min-height: round(100svh - var(--figure) - var(--top), var(--layout-grid-base));
             width: 100%;
-            padding: 32px 0 54px;
+            padding: calc(4 * var(--layout-grid-base)) 0 calc(7 * var(--layout-grid-base));
             scroll-margin-top: calc(var(--figure) + var(--top));
         }
         .brand {
-            margin-bottom: 20px;
+            margin-bottom: calc(2 * var(--layout-grid-base));
         }
         .intro p {
             max-width: 27em;
-            margin: 22px 0;
+            margin: calc(3 * var(--layout-grid-base)) 0;
         }
         h1 {
             --typography-display_base: min(10.3vw, 65px);
@@ -233,7 +230,7 @@ import SourcePanel from "./SourcePanel.astro";
         }
         .intro,
         section {
-            padding-block: 24px;
+            padding-block: calc(3 * var(--layout-grid-base));
         }
     }
 </style>

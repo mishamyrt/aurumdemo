@@ -23,23 +23,18 @@
   min-width: 0;
 }
 .geo-story section {
-  min-height: 100svh;
+  min-height: round(up, 100svh, var(--layout-grid-base));
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(var(--header-clearance), 10svh, 200px) 0;
+  padding: round(clamp(var(--header-clearance), 10svh, 200px), var(--layout-grid-base)) 0;
 }
 .geo-story section + section:not(#layers) {
-  border-top: 1px solid var(--rule);
+  box-shadow: inset 0 1px var(--rule);
 }
 #intro {
-  padding-top: max(130px, 13svh);
+  padding-top: round(max(130px, 13svh), var(--layout-grid-base));
   align-items: flex-start;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.45em;
 }
 .brand img {
   width: 1.36em;
@@ -52,7 +47,7 @@
   position: relative;
   z-index: 1;
   --typography-display_base: 5.54vw;
-  margin: 0.48em 0 0.45em;
+  margin-block: round(0.45em, var(--layout-grid-base));
   pointer-events: none;
 }
 #intro h1 span {
@@ -60,7 +55,7 @@
 }
 #intro p {
   max-width: 23em;
-  margin-bottom: 2.1em;
+  margin-bottom: round(2.1em, var(--layout-grid-base));
   color: var(--dim);
 }
 .geo-story .scene {
@@ -177,7 +172,7 @@
 .geo-story .tools {
   font: var(--typography-caption);
   letter-spacing: var(--typography-caption_spacing);
-  margin-top: 2em;
+  margin-top: calc(3 * var(--layout-grid-base));
   max-width: 30em;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -459,7 +454,7 @@
     width: 100%;
     background: var(--night);
     color: var(--paper);
-    padding: 118px max(var(--pad), 50% - 295px) 50px;
+    padding: calc(14 * var(--layout-grid-base)) max(var(--pad), 50% - 295px) calc(6 * var(--layout-grid-base));
   }
   #intro h1 {
     --typography-display_base: min(11.25vw, 74px);

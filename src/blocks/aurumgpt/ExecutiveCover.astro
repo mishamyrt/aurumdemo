@@ -117,7 +117,7 @@ const turns = [
 <style>
     article {
         --product-link-hover: #ff6040;
-        --space-y: clamp(90px, 9vw, 208px);
+        --space-y: round(clamp(90px, 9vw, 208px), var(--layout-grid-base));
         position: relative;
         display: grid;
         grid-template-columns: 47% 47%;
@@ -128,13 +128,9 @@ const turns = [
         overflow: clip;
         isolation: isolate;
     }
-    h2,
     .assistant {
         display: flex;
         align-items: center;
-    }
-    h2 {
-        gap: 0.45em;
     }
     h2 span {
         view-transition-name: gpt-name;
@@ -154,10 +150,9 @@ const turns = [
     .copy p {
         color: #cfcdc6;
         max-width: 25em;
-        margin-bottom: clamp(24px, 2.2vw, 52px);
     }
     .link {
-        margin-top: clamp(28px, 2.65vw, 60px);
+        margin-top: round(clamp(28px, 2.65vw, 60px), var(--layout-grid-base));
     }
     .link:after {
         content: "";
@@ -191,17 +186,16 @@ const turns = [
         grid-template-rows: auto 1fr auto;
         pointer-events: auto;
         background: #1a1a19;
-        border: 1px solid #ffe4ab38;
-        box-shadow: 0 0 50px #ffa72b15;
+        box-shadow: inset 0 0 0 1px #ffe4ab38, 0 0 50px #ffa72b15;
         border-radius: 22px;
-        --gutter: clamp(20px, 2.1vw, 48px);
+        --gutter: round(clamp(20px, 2.1vw, 48px), var(--layout-grid-base));
         padding: 0 var(--gutter) var(--gutter);
         font: var(--typography-text-m);
         letter-spacing: var(--typography-text-m_spacing);
     }
     .heading {
-        padding: 1.15em 0;
-        border-bottom: 1px solid #fff2;
+        padding: round(1.15em, var(--layout-grid-base)) 0;
+        box-shadow: inset 0 -1px #fff2;
     }
     strong {
         font-weight: 500;
@@ -212,7 +206,7 @@ const turns = [
     }
     .messages {
         display: grid;
-        padding: 1.7em 0;
+        padding: round(1.7em, var(--layout-grid-base)) 0;
     }
     .turn {
         grid-area: 1/1;
@@ -230,17 +224,16 @@ const turns = [
         max-width: 90%;
         margin-left: auto;
         background: #353533;
-        padding: 0.72em 1.12em;
+        padding: round(0.72em, var(--layout-grid-base)) 1em;
         border-radius: 20px 20px 4px 20px;
         animation: arrive 0.3s both;
     }
     .assistant {
         gap: 0.6em;
-        margin: 1.75em 0 0.55em;
-        font-size: 0.94em;
+        margin-block: round(1.75em, var(--layout-grid-base)) round(0.55em, var(--layout-grid-base));
     }
     .assistant img {
-        width: 1.52em;
+        width: round(1.52em, var(--layout-grid-base));
     }
     .assistant,
     .reply {
@@ -263,9 +256,9 @@ const turns = [
         width: 100%;
         text-align: left;
         gap: 0.7em;
-        border: 1px solid #ffffff36;
+        box-shadow: inset 0 0 0 1px #ffffff36;
         background: #2a2a29;
-        padding: 0.67em 0.78em 0.67em 1.1em;
+        padding: round(0.67em, var(--layout-grid-base)) 1em;
         border-radius: 18px;
     }
     .prompt:hover {
@@ -276,7 +269,7 @@ const turns = [
         color: var(--night);
         border-radius: 50%;
         flex: none;
-        width: 2.22em;
+        width: round(2.22em, var(--layout-grid-base));
         height: auto;
     }
     .prompt:not(.restart) path + path,
@@ -285,12 +278,12 @@ const turns = [
     }
     @media (max-width: 900px) {
         article {
-            padding-block: 46px 52px;
+            padding-block: calc(6 * var(--layout-grid-base));
             grid-template-columns: 100%;
-            --product-gap: 36px;
         }
         h3 {
-            --typography-display_base: min(8vw, 74px);
+            /* The first line takes 11em including the dash. */
+            --typography-display_base: min((100vw - 2 * var(--pad)) / 11.05, 74px);
         }
         .copy p {
             max-width: 32em;
@@ -302,8 +295,8 @@ const turns = [
         }
         .demo {
             grid-row: auto;
-            --space-y: clamp(52px, 10vw, 86px);
-            margin-block: calc(var(--space-y) - 30px);
+            --space-y: round(clamp(52px, 10vw, 86px), var(--layout-grid-base));
+            margin-block: calc(var(--space-y) - var(--product-gap));
             max-width: 560px;
             width: 100%;
             justify-self: center;
@@ -314,18 +307,17 @@ const turns = [
             transform: translate(50%, -50%);
         }
         .chat {
-            font-size: clamp(14px, 3.8vw, 17px);
-            --gutter: clamp(14px, 4vw, 25px);
+            --gutter: round(clamp(14px, 4vw, 25px), var(--layout-grid-base));
             border-radius: 16px;
         }
         .messages {
-            padding: 1.3em 0;
+            padding: round(1.3em, var(--layout-grid-base)) 0;
         }
         .reply {
             padding: 0;
         }
         .prompt {
-            min-height: 4.5em;
+            min-height: round(4.5em, var(--layout-grid-base));
         }
     }
 </style>

@@ -41,15 +41,15 @@ const product = products.find((p) => p.id === "aurumgpt")!;
     h2 {
         font: var(--typography-heading-xl);
         letter-spacing: var(--typography-heading-xl_spacing);
-        margin-bottom: 0.6em;
+        margin-bottom: round(0.6em, var(--layout-grid-base));
     }
     p {
         color: #ceccc6;
         max-width: 27em;
-        margin-bottom: 1em;
+        margin-bottom: calc(2 * var(--layout-grid-base));
     }
     .link {
-        margin-top: 1.4em;
+        margin-top: round(1.4em, var(--layout-grid-base));
         color: var(--gold);
     }
     .link:hover {
@@ -60,7 +60,7 @@ const product = products.find((p) => p.id === "aurumgpt")!;
             display: block;
         }
         .link {
-            margin: 1em 0 3em;
+            margin: calc(2 * var(--layout-grid-base)) 0 calc(6 * var(--layout-grid-base));
         }
     }
 </style>

@@ -27,9 +27,10 @@ import PillLink from "../components/PillLink.astro";
         position: relative;
         isolation: isolate;
         display: grid;
-        align-items: center;
-        min-height: max(100svh, 48vw);
-        padding: clamp(130px, 10.5vw, 245px) var(--pad) clamp(58px, 5vw, 110px);
+        align-items: start;
+        min-height: round(max(100svh, 48vw), var(--layout-grid-base));
+        padding: round(max(130px, 26svh), var(--layout-grid-base)) var(--pad)
+            round(clamp(58px, 5vw, 110px), var(--layout-grid-base));
     }
     h1 {
         --typography-display_base: clamp(64px, min(7.5vw, 12vh), 180px);
@@ -42,20 +43,19 @@ import PillLink from "../components/PillLink.astro";
     p {
         color: #dfdcd4;
         max-width: min(26em, 39vw);
-        margin: clamp(24px, 2.3vw, 56px) 0;
+        margin: round(clamp(24px, 2.3vw, 56px), var(--layout-grid-base)) 0;
     }
     @media (max-width: 720px) {
         section {
-            padding-top: 112px;
-            padding-bottom: clamp(265px, 78vw, 420px);
-            align-items: start;
+            padding-top: calc(13 * var(--layout-grid-base));
+            padding-bottom: round(clamp(265px, 78vw, 420px), var(--layout-grid-base));
         }
         h1 {
             --typography-display_base: min(13.45vw, 84px);
         }
         p {
             max-width: 24em;
-            margin: 21px 0;
+            margin: calc(2 * var(--layout-grid-base)) 0;
         }
     }
 </style>

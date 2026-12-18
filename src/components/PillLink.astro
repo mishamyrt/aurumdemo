@@ -20,9 +20,9 @@ const { href, secondary, down } = Astro.props;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 0.6em;
-        padding: 0 1em 0 1.1em;
-        min-height: 2.8em;
+        gap: round(0.6em, var(--layout-grid-base));
+        padding-inline: 1.1em 1em;
+        min-height: calc(5 * var(--layout-grid-base));
         border: 1px solid #0000;
         border-radius: 999px;
         background: var(--gold);
@@ -38,10 +38,10 @@ const { href, secondary, down } = Astro.props;
         transition: transform 0.3s;
     }
     .secondary {
-        min-height: 2.2em;
-        gap: 0.5em;
+        min-height: calc(4 * var(--layout-grid-base));
+        gap: round(0.5em, var(--layout-grid-base));
         padding-inline: 1em 0.8em;
-        font-size: 0.96em;
+        font-size: inherit;
         font-weight: 450;
     }
     a:focus-visible {
@@ -61,11 +61,10 @@ const { href, secondary, down } = Astro.props;
     }
     @media (max-width: 720px) {
         a {
-            min-height: 3em;
+            min-height: calc(6 * var(--layout-grid-base));
         }
         .secondary {
-            font-size: 14px;
-            min-height: 40px;
+            min-height: calc(5 * var(--layout-grid-base));
         }
     }
 </style>

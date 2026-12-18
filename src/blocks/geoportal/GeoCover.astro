@@ -44,13 +44,8 @@ const { product, href } = Astro.props;
         grid-template-columns: 42% 57%;
         justify-content: space-between;
         align-items: center;
-        padding: clamp(72px, 7.5vw, 170px) var(--pad);
+        padding: round(clamp(72px, 7.5vw, 170px), var(--layout-grid-base)) var(--pad);
         background: var(--paper);
-    }
-    h2 {
-        display: flex;
-        align-items: center;
-        gap: 0.45em;
     }
     h2 span {
         view-transition-name: geo-name;
@@ -69,7 +64,6 @@ const { product, href } = Astro.props;
     p {
         color: #45433f;
         max-width: 24em;
-        margin-bottom: clamp(24px, 2.2vw, 52px);
     }
     .link:after {
         content: "";
@@ -79,7 +73,7 @@ const { product, href } = Astro.props;
     @media (max-width: 900px) {
         article {
             grid-template-columns: 100%;
-            padding-block: 48px;
+            padding-block: calc(6 * var(--layout-grid-base));
         }
         h3 {
             --typography-display_base: min(10.5vw, 76px);

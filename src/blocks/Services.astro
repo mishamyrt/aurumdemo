@@ -12,11 +12,13 @@ import Mill from "./services/Mill.astro";
             alt="Техника на участке добычи"
             loading="lazy"
         />
-        <h2 class="display" id="services-title">
-            <span>Инженерные услуги</span>
-            В поле
-            <br />и на фабрике
-        </h2>
+        <div>
+            <span id="services-title">Инженерные услуги</span>
+            <h2 class="display">
+                В поле
+                <br />и на фабрике
+            </h2>
+        </div>
         <Facts
             items={[
                 ["103", "лидарной съёмки", "км²"],
@@ -78,7 +80,7 @@ import Mill from "./services/Mill.astro";
         justify-content: space-between;
         --fact-caption: var(--paper);
         align-items: end;
-        min-height: clamp(390px, 44vw, 900px);
+        min-height: round(clamp(390px, 44vw, 900px), var(--layout-grid-base));
         padding: var(--pad);
         overflow: hidden;
     }
@@ -104,42 +106,42 @@ import Mill from "./services/Mill.astro";
     h2 {
         --typography-display_base: clamp(48px, 8vw, 165px);
     }
-    h2 span {
+    #services-title {
         display: block;
         color: var(--gold);
         font: var(--typography-heading-s);
         letter-spacing: var(--typography-heading-s_spacing);
-        margin-bottom: 0.7em;
+        margin-bottom: round(0.7em, var(--layout-grid-base));
     }
     .services {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        margin: clamp(48px, 5vw, 108px) var(--pad) var(--space);
-        --gutter: 4.65vw;
+        margin: round(clamp(48px, 5vw, 108px), var(--layout-grid-base)) var(--pad) var(--space);
     }
     article {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        padding-right: var(--gutter);
+        container-type: inline-size;
+        padding-right: var(--pad);
     }
     article + article {
-        padding: 0 0 0 var(--gutter);
+        padding: 0 0 0 var(--pad);
     }
     article > :global(svg) {
         width: 100%;
-        height: auto;
+        height: round(100cqw * 320 / 600, var(--layout-grid-base));
     }
     article > :global(svg:not(.running) *) {
         animation-play-state: paused;
     }
     h3 {
-        margin: 0.9em 0 0.45em;
+        margin-block: round(0.9em, var(--layout-grid-base)) round(0.45em, var(--layout-grid-base));
     }
     p {
         color: var(--muted-on-dark);
         max-width: 32em;
-        margin-bottom: 1.65em;
+        margin-bottom: round(1.65em, var(--layout-grid-base));
     }
     a {
         margin-top: auto;
@@ -167,28 +169,28 @@ import Mill from "./services/Mill.astro";
         .field {
             grid-template-columns: 1fr;
             align-content: end;
-            gap: 32px;
+            gap: calc(4 * var(--layout-grid-base));
         }
     }
     @media (max-width: 720px) {
         .field {
-            padding-bottom: 40px;
+            padding-bottom: calc(5 * var(--layout-grid-base));
         }
         h2 {
             --typography-display_base: min(13.5vw, 52px);
         }
         .services {
             display: block;
-            margin-top: 32px;
+            margin-top: calc(4 * var(--layout-grid-base));
         }
         article {
             padding: 0;
         }
         article + article {
-            margin-top: 44px;
-            padding: 40px 0 0;
+            margin-top: calc(5 * var(--layout-grid-base));
+            padding: calc(5 * var(--layout-grid-base)) 0 0;
             border: 0;
-            border-top: 1px solid #fff3;
+            box-shadow: inset 0 1px #fff3;
         }
     }
 </style>

@@ -202,7 +202,7 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
         letter-spacing: inherit;
     }
     .stages button {
-        min-height: 44px;
+        min-height: calc(5 * var(--layout-grid-base));
         white-space: nowrap;
         transition:
             var(--color-transition),
@@ -229,10 +229,14 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
     }
     .scene {
         container-type: inline-size;
+        align-self: stretch;
         position: relative;
         isolation: isolate;
-        aspect-ratio: 1200/780;
         background: var(--paper);
+    }
+    .scene::before {
+        content: "";
+        display: block;
     }
     canvas,
     .poster,
@@ -289,6 +293,12 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
     .overview,
     .pair {
         background: var(--paper);
+    }
+    .scene::before,
+    .overview,
+    .pair {
+        height: round(100cqw * 780 / 1200, var(--layout-grid-base));
+        margin-block: auto;
     }
     canvas,
     .poster {
@@ -444,6 +454,29 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
     .totals div + div strong {
         color: var(--night);
     }
+    @media (width > 900px) {
+        /* Match the two lines of the heading across the aisle. */
+        .report {
+            top: 0;
+            grid-template-rows: auto 12% repeat(3, 1fr);
+        }
+        .totals {
+            padding-block: var(--product-heading-spacing);
+            line-height: var(--vision-title-line);
+        }
+        .totals strong {
+            margin-top: 0;
+            font-size: var(--vision-title-size);
+            line-height: inherit;
+        }
+        @supports (text-box: trim-both ex alphabetic) {
+            .totals strong {
+                --leading: round((1lh - 1ex) / 2, var(--layout-grid-base));
+                text-box: trim-both ex alphabetic;
+                padding-block: var(--leading) calc(1lh - 1ex - var(--leading));
+            }
+        }
+    }
     .columns,
     .row {
         display: grid;
@@ -494,7 +527,7 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
     figcaption {
         position: relative;
         gap: 0.85em;
-        margin-top: 0.4em;
+        margin-top: round(0.4em, var(--layout-grid-base));
     }
     .play {
         position: absolute;
@@ -560,7 +593,7 @@ const volume = equipment.reduce((sum, row) => sum + row.volume, 0);
         background: var(--night);
         color: var(--paper);
         border-radius: 999px;
-        min-height: max(42px, 2.85em);
+        min-height: calc(5 * var(--layout-grid-base));
         padding: 0 1.15em 0 1.32em;
         font-weight: 500;
         display: flex;

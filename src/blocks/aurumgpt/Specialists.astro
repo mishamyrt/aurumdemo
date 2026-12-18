@@ -163,7 +163,7 @@ const options = agents.map(({ role, id }) => ({
         overflow-x: auto;
         scrollbar-width: none;
         border-radius: 999px;
-        margin: clamp(32px, 4vw, 84px) 0;
+        margin: round(clamp(32px, 4vw, 84px), var(--layout-grid-base)) 0;
         font: var(--typography-label);
         letter-spacing: var(--typography-label_spacing);
         white-space: nowrap;
@@ -178,7 +178,7 @@ const options = agents.map(({ role, id }) => ({
         display: grid;
         grid-template-columns: 39% 53%;
         align-items: center;
-        min-height: 28vw;
+        min-height: round(28vw, var(--layout-grid-base));
         justify-content: space-between;
         animation: enter 0.42s both;
     }
@@ -190,14 +190,14 @@ const options = agents.map(({ role, id }) => ({
     }
     h3 {
         text-wrap: balance;
-        margin-bottom: 0.55em;
+        margin-bottom: round(0.55em, var(--layout-grid-base));
     }
     p {
         color: #56534e;
         max-width: 30em;
     }
     .conclusion {
-        margin-top: 1.2em;
+        margin-top: round(1.2em, var(--layout-grid-base));
         font-weight: 500;
         color: var(--night);
     }

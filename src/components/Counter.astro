@@ -64,7 +64,7 @@ function preceding(digit: string) {
 <style>
     strong {
         display: block;
-        font-size: clamp(38px, 3.65vw, 88px);
+        font-size: round(clamp(38px, 3.65vw, 88px), var(--layout-grid-base));
         font-weight: 500;
         line-height: 1;
         white-space: nowrap;
@@ -161,7 +161,7 @@ function preceding(digit: string) {
     }
     @media (max-width: 900px) {
         strong {
-            font-size: clamp(36px, 10.8vw, 52px);
+            font-size: round(clamp(36px, 10.8vw, 52px), var(--layout-grid-base));
         }
     }
 </style>

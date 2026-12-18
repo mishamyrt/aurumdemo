@@ -68,19 +68,19 @@ const { stepBaseVar = "--layout-grid-base" } = Astro.props;
     --grid-line-color: rgb(255 0 0 / 18%);
 
     position: absolute;
-    inset: -1px 0 0;
+    inset: 0;
     z-index: 2147483647;
     pointer-events: none;
     background-image:
       linear-gradient(
         to right,
-        var(--grid-line-color) 0.5px,
-        transparent 0.5px
+        var(--grid-line-color) 1px,
+        transparent 1px
       ),
       linear-gradient(
         to bottom,
-        var(--grid-line-color) 0.5px,
-        transparent 0.5px
+        var(--grid-line-color) 1px,
+        transparent 1px
       );
     background-size: var(--grid-step-base) var(--grid-step-base);
   }
